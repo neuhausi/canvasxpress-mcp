@@ -137,7 +137,19 @@ STRICT_REST: bool = os.environ.get("CX_STRICT_REST", "").lower() in ("1", "true"
 #   CX_AUTH_TOKENS_FILE   path to a file of tokens, one per line (# comments ok)
 #   CX_REQUIRE_AUTH=1     require auth without the full public profile (also fail-closed)
 #   CX_AUTH_EXEMPT_PATHS  comma-separated path prefixes served without a token
-#                         (default "/health")
+#                         (default "/health"). On the authenticated public instance
+#                         (:8101) set "/health,/figure/" so the iOS Figure-Capture
+#                         app reaches /figure/* without a bearer token — those routes
+#                         are gated by Apple App Attest (CX_FIGURE_ATTEST) instead.
+# Figure-image route (iOS Figure-Capture plan P0):
+#   CX_FIGURE_ATTEST      "on" (default) requires an App Attest assertion per call;
+#                         "off" disables the gate (local dev only — refuses to start
+#                         with CX_PUBLIC=1).
+#   CX_FIGURE_ANON_PER_DAY  per-attested-key daily reconstruction cap (default 20).
+#   CX_APPLE_TEAM_ID / CX_FIGURE_BUNDLE_ID / CX_APPATTEST_ENV
+#                         App Attest identifiers (bundle default org.canvasxpress.capture,
+#                         env "production"); CX_APPATTEST_ROOT_PEM overrides the bundled
+#                         Apple App Attest root CA.
 #   CX_RATE_LIMIT_PER_MIN per-token fixed-window request cap per 60s (0 = unlimited)
 #   CX_RATE_LIMIT_PER_IP_PER_MIN
 #                         per-IP fixed-window request cap per 60s (0 = unlimited).
@@ -2137,6 +2149,75 @@ def _fetch_table_url(url: str) -> tuple:
     return name, raw.decode("utf-8-sig", errors="replace")
 
 
+# Binary fetch for figure reconstruction (cx_figure). Unlike _fetch_table_url this keeps raw
+# bytes (images, PDFs, XLSX, zip) and re-runs _public_host() on EVERY redirect hop, because DOI
+# resolvers / figshare / Zenodo / Dryad all redirect and a first-hop-only check would let a
+# redirect land on a private address (SSRF). _fetch_table_url and _open_url are left unchanged.
+class _GuardedRedirect:
+    """urllib redirect handler that refuses any hop whose host is not globally routable."""
+
+    # Subclass lazily so the module imports without urllib pulled in at top level.
+    @staticmethod
+    def make():
+        import urllib.request
+        from urllib.parse import urlparse
+
+        class _Handler(urllib.request.HTTPRedirectHandler):
+            def redirect_request(self, req, fp, code, msg, headers, newurl):
+                host = urlparse(newurl).hostname
+                if not host or not _public_host(host):
+                    raise ValueError("refusing redirect to non-public host: %s" % (host or newurl))
+                return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+        return _Handler()
+
+
+# Content types cx_figure may request; the caller passes the subset it expects.
+_FIGURE_ACCEPT = (
+    "text/html", "application/pdf",
+    "image/png", "image/jpeg", "image/webp", "image/svg+xml",
+    "text/csv", "text/tab-separated-values",
+    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    "application/json", "application/zip",
+)
+
+
+def _fetch_binary_url(url, accept, max_bytes=_UPLOAD_MAX):
+    """Fetch a URL as raw bytes with an SSRF guard on every redirect hop and a content-type allowlist.
+
+    Args:
+        url: the http(s) URL to fetch.
+        accept: an iterable of allowed media types (a subset of _FIGURE_ACCEPT); the response's
+            Content-Type base must be one of them.
+        max_bytes: hard read cap (default _UPLOAD_MAX); raises ValueError past it.
+
+    Returns: (final_url, content_type, raw_bytes). Raises ValueError on scheme/host/type/size failure.
+    """
+    import urllib.request
+    from urllib.parse import urlparse
+
+    url = (url or "").strip()
+    parsed = urlparse(url)
+    if parsed.scheme not in ("http", "https") or not parsed.hostname:
+        raise ValueError("url must be an http(s) link")
+    if not _public_host(parsed.hostname):
+        raise ValueError("url must point at a public host")
+    allow = tuple(accept)
+    header_accept = ", ".join(allow) + ", */*;q=0.1"
+    request = urllib.request.Request(url, headers={
+        "User-Agent": "canvasxpress-mcp/1.0", "Accept": header_accept})
+    opener = urllib.request.build_opener(_GuardedRedirect.make())
+    with opener.open(request, timeout=_FETCH_TIMEOUT) as response:
+        content_type = (response.headers.get("content-type", "") or "").split(";")[0].strip().lower()
+        if content_type and content_type not in allow:
+            raise ValueError("unexpected content-type %s (allowed: %s)" % (content_type, ", ".join(allow)))
+        raw = response.read(max_bytes + 1)
+        final_url = response.geturl()
+    if len(raw) > max_bytes:
+        raise ValueError("file larger than %d bytes" % max_bytes)
+    return final_url, content_type, raw
+
+
 _UPLOAD_PAGE_HTML = r"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CanvasXpress: send a file to your chat</title>
@@ -2652,16 +2733,18 @@ def _client_ip(scope) -> str | None:
 
     The server binds to 127.0.0.1 and is reached only through the Apache
     reverse proxy (mcp-proxy.conf), so the socket peer is always the proxy and
-    the caller is the FIRST hop of ``X-Forwarded-For`` (Apache appends the
-    client to it). Trusting that header is safe here precisely because only the
-    local proxy can reach the port. Falls back to the socket peer (direct local
-    calls, e.g. the deploy's functional check) and to ``X-Real-IP``.
+    Apache APPENDS the real client to ``X-Forwarded-For`` — so the real caller is
+    the LAST hop, not the first. A client may send its own ``X-Forwarded-For``;
+    those caller-supplied hops come first and are spoofable, so taking the first
+    hop would let a caller forge any IP (and dodge the per-IP limiter). Take the
+    last hop. Falls back to the socket peer (direct local calls, e.g. the
+    deploy's functional check) and to ``X-Real-IP``.
     """
     xff = _scope_header(scope, "x-forwarded-for")
     if xff:
-        first = xff.split(",")[0].strip()
-        if first:
-            return first
+        last = xff.split(",")[-1].strip()
+        if last:
+            return last
     real = _scope_header(scope, "x-real-ip")
     if real:
         return real
@@ -3363,6 +3446,364 @@ def generate_canvasxpress_config(
     }
 # Note: tier info is logged in debug mode but not returned to keep response lean
 
+
+# ---------------------------------------------------------------------------------------------
+# Figure reconstruction tool (cx_figure): publication URL + "figure N" -> live chart.
+# Image-bearing calls cost 10-50x a text tool call, so this has its OWN per-caller cap and a
+# whole-call deadline on top of the shared cost/kill-switch controls.
+# ---------------------------------------------------------------------------------------------
+FIGURE_DISABLED: bool = os.environ.get("CX_FIGURE_DISABLED", "").lower() in ("1", "true", "yes")
+FIGURE_LIMIT_PER_MIN: int = int(os.environ.get("CX_FIGURE_LIMIT_PER_MIN", "5") or 0)
+FIGURE_DEADLINE_S: float = float(os.environ.get("CX_FIGURE_DEADLINE_S", "50") or 0)
+_FIGURE_CALLS: dict = {}   # caller -> [minute_bucket, count]
+
+# Image-in route (iOS Figure-Capture plan P0). The anonymous /figure/reconstruct route is gated by
+# Apple App Attest (a self-asserted install id is trivially rotated) and has a per-attested-key daily
+# cap on top of the per-minute/per-IP caps the URL tool already uses.
+FIGURE_ATTEST: str = os.environ.get("CX_FIGURE_ATTEST", "on").lower()      # "off" = dev only
+FIGURE_ANON_PER_DAY: int = int(os.environ.get("CX_FIGURE_ANON_PER_DAY", "20") or 0)
+FIGURE_IMAGE_MAX: int = 10 * 1024 * 1024                                   # well under _UPLOAD_MAX
+APPLE_TEAM_ID: str = os.environ.get("CX_APPLE_TEAM_ID", "")
+FIGURE_BUNDLE_ID: str = os.environ.get("CX_FIGURE_BUNDLE_ID", "org.canvasxpress.capture")
+APPATTEST_ENV: str = os.environ.get("CX_APPATTEST_ENV", "production")
+_FIGURE_DAY_CALLS: dict = {}   # attested key id (or IP when attest off) -> [utc_day, count]
+_FIGURE_ATTEST_STORE = None    # lazy AttestStore
+
+
+def _figure_attest_enabled() -> bool:
+    """True unless CX_FIGURE_ATTEST is off/0/false/no (dev only)."""
+    return FIGURE_ATTEST not in ("off", "0", "false", "no")
+
+
+def _check_figure_attest_startup() -> None:
+    """Refuse to start a PUBLIC instance with the App Attest gate disabled — the anonymous image
+    route must never be open on a public profile. Called at import and unit-tested directly."""
+    if not _figure_attest_enabled() and PUBLIC_PROFILE:
+        raise RuntimeError(
+            "CX_FIGURE_ATTEST=off is refused with CX_PUBLIC=1: the anonymous /figure/reconstruct "
+            "route must be gated by Apple App Attest on a public instance."
+        )
+
+
+def _attest_store():
+    """Lazily open the App Attest key store (SQLite under STATE_DIR)."""
+    global _FIGURE_ATTEST_STORE
+    if _FIGURE_ATTEST_STORE is None:
+        from cx_figure.attest import AttestStore
+        _FIGURE_ATTEST_STORE = AttestStore(STATE_DIR / "figure_attest.db")
+    return _FIGURE_ATTEST_STORE
+
+
+def _verify_figure_assertion(key_id, assertion_b64, image_bytes, challenge):
+    """Verify a per-call App Attest assertion. Returns None on success or an error string (never
+    raises). Isolated so the route's gate logic is unit-testable without a device signature."""
+    import base64
+    from cx_figure import attest as cxattest
+    try:
+        cxattest.verify_assertion(key_id, base64.b64decode(assertion_b64 or b""), image_bytes,
+                                  challenge, team_id=APPLE_TEAM_ID, bundle_id=FIGURE_BUNDLE_ID,
+                                  store=_attest_store())
+    except Exception as exc:  # noqa: BLE001 - surface a reason, never raise to the handler
+        return str(exc)
+    return None
+
+
+def _figure_over_daily_cap(key: str) -> bool:
+    """Fixed-window per-UTC-day cap (CX_FIGURE_ANON_PER_DAY) keyed on the attested key id; 0 disables."""
+    if FIGURE_ANON_PER_DAY <= 0:
+        return False
+    import time as _t
+    day = int(_t.time() // 86400)
+    rec = _FIGURE_DAY_CALLS.get(key)
+    if not rec or rec[0] != day:
+        _FIGURE_DAY_CALLS[key] = [day, 1]
+        return False
+    rec[1] += 1
+    return rec[1] > FIGURE_ANON_PER_DAY
+
+
+def _run_image_reconstruction(image_bytes, media_type, caption=None, want_dashboard=False) -> dict:
+    """Shared core for the REST route and the MCP tool: disabled/budget checks, then
+    cx_figure.image.reconstruct_from_image, metering the vision spend. Returns a result dict
+    ({data, config, provenance, dashboard_spec?} / {declined, provenance} / {error})."""
+    try:
+        from cx_figure import image as cximage
+    except Exception as exc:  # noqa: BLE001 - optional extra absent
+        return {"error": "figure reconstruction is not installed on this server "
+                         "(pip install canvasxpress-mcp[figure]): %s" % exc}
+    if FIGURE_DISABLED:
+        return {"error": "figure reconstruction is disabled by the operator (CX_FIGURE_DISABLED)"}
+    block = generation_block_reason()
+    if block:
+        return {"error": block}
+    try:
+        result = cximage.reconstruct_from_image(image_bytes, media_type=media_type, caption=caption,
+                                                want_dashboard=want_dashboard)
+    except Exception as exc:  # noqa: BLE001 - HEIC and any read error surface as text, never bytes
+        return {"error": str(exc)}
+    prov = result.get("provenance", {})
+    usage = prov.pop("_llm_usage", None)
+    if usage:
+        try:
+            record_generation_cost(usage_cost(usage))
+        except Exception:  # noqa: BLE001 - metering must not fail the call
+            pass
+    return result
+
+
+def _sniff_media_type(image_bytes, fallback="image/jpeg") -> str:
+    if image_bytes[:8] == b"\x89PNG\r\n\x1a\n":
+        return "image/png"
+    if image_bytes[:3] == b"\xff\xd8\xff":
+        return "image/jpeg"
+    return fallback
+
+
+_check_figure_attest_startup()
+
+
+def _figure_rate_limited(caller: str) -> bool:
+    """Fixed-window per-caller cap (CX_FIGURE_LIMIT_PER_MIN); 0 disables it."""
+    if FIGURE_LIMIT_PER_MIN <= 0:
+        return False
+    import time as _t
+    now = int(_t.time() // 60)
+    rec = _FIGURE_CALLS.get(caller)
+    if not rec or rec[0] != now:
+        _FIGURE_CALLS[caller] = [now, 1]
+        return False
+    rec[1] += 1
+    return rec[1] > FIGURE_LIMIT_PER_MIN
+
+
+def _figure_caller() -> str:
+    """Best-effort caller id for the per-caller cap (the last X-Forwarded-For hop, via _client_ip)."""
+    try:
+        from fastmcp.server.dependencies import get_http_request
+        return _client_ip(get_http_request().scope) or "anon"
+    except Exception:  # noqa: BLE001 - no HTTP context (stdio / tests)
+        return "anon"
+
+
+@mcp.tool(
+    annotations={"title": "Reconstruct Figure From URL", "readOnlyHint": True,
+                 "destructiveHint": False, "openWorldHint": True},
+    description=(
+        "Reconstruct a published figure as a live CanvasXpress chart from its article URL and figure "
+        "number. Fetches the open-access article (robots.txt + licence respected), locates figure N, "
+        "and rebuilds it: exact when the data is embedded in the image, from the paper's data table "
+        "for a volcano/survival figure when a table is linked, else by reading the chart. Returns "
+        "{data, config, provenance} (and dashboard_spec when want_dashboard), or {error}."
+    ),
+)
+def reconstruct_figure_from_url(url: str, figure: int | str, want_dashboard: bool = False) -> dict:
+    """Reconstruct figure `figure` at `url`. Never returns raw fetched bytes."""
+    try:
+        from cx_figure import orchestrate
+    except Exception as exc:  # noqa: BLE001 - optional extra absent
+        return {"error": "figure reconstruction is not installed on this server "
+                         "(pip install canvasxpress-mcp[figure]): %s" % exc}
+    if FIGURE_DISABLED:
+        return {"error": "figure reconstruction is disabled by the operator (CX_FIGURE_DISABLED)"}
+    block = generation_block_reason()
+    if block:
+        return {"error": block}
+    caller = _figure_caller()
+    if _figure_rate_limited(caller):
+        return {"error": "rate limited: at most %d figure calls/min from one caller" % FIGURE_LIMIT_PER_MIN}
+
+    import time as _t
+    deadline = (_t.monotonic() + FIGURE_DEADLINE_S) if FIGURE_DEADLINE_S > 0 else None
+    try:
+        result = orchestrate.reconstruct(str(url), figure, deadline_ts=deadline)
+    except orchestrate.FigureTimeout as exc:
+        return {"error": "timed out", "provenance": {"stopped_at": exc.stopped_at, "partial": False}}
+    except Exception as exc:  # noqa: BLE001 - surface the reason, never bytes
+        return {"error": str(exc)}
+
+    prov = result.get("provenance", {})
+    usage = prov.pop("_llm_usage", None)
+    if usage:
+        try:
+            record_generation_cost(usage_cost(usage))
+        except Exception:  # noqa: BLE001 - metering must not fail the call
+            pass
+    out = {"provenance": prov}
+    if result.get("declined"):
+        out["declined"] = result["declined"]
+        return out
+    out["data"] = result["data"]
+    out["config"] = result["config"]
+    if want_dashboard:
+        from cx_figure.to_dashboard_spec import to_spec
+        out["dashboard_spec"] = to_spec({"data": result["data"], "config": result["config"],
+                                         "provenance": prov})
+    return out
+
+
+# ---------------------------------------------------------------------------------------------
+# Image-in reconstruction (iOS Figure-Capture plan P0): REST routes for the app + an MCP tool.
+# /figure/* is served on the authenticated public instance (:8101) with /figure/ in its
+# CX_AUTH_EXEMPT_PATHS, so the app calls without a bearer token but every reconstruct is gated by an
+# Apple App Attest assertion instead. Images are processed in memory and never stored, logged or
+# echoed back.
+# ---------------------------------------------------------------------------------------------
+def _figure_cors():
+    return {} if STRICT_REST else {"Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "*"}
+
+
+@mcp.custom_route("/figure/info", methods=["GET", "OPTIONS"])
+async def rest_figure_info(request: Request) -> Response:
+    """What the app needs before its first upload: the third-party AI provider name for the consent
+    screen (so it never drifts from the server), and whether attestation is required / the gate is off."""
+    cors = _figure_cors()
+    if request.method == "OPTIONS":
+        return Response(status_code=204, headers=cors)
+    from llm_providers import MODEL, PROVIDER
+    return JSONResponse({"provider": PROVIDER, "model": MODEL,
+                         "attest_required": _figure_attest_enabled(),
+                         "disabled": FIGURE_DISABLED}, headers=cors)
+
+
+@mcp.custom_route("/figure/challenge", methods=["GET", "OPTIONS"])
+async def rest_figure_challenge(request: Request) -> Response:
+    """Issue a single-use server challenge the device folds into its next attestation or assertion."""
+    cors = _figure_cors()
+    if request.method == "OPTIONS":
+        return Response(status_code=204, headers=cors)
+    from cx_figure.attest import issue_challenge
+    return JSONResponse({"challenge": issue_challenge()}, headers=cors)
+
+
+@mcp.custom_route("/figure/attest", methods=["POST", "OPTIONS"])
+async def rest_figure_attest(request: Request) -> Response:
+    """Register a device's App Attest key once: verify the attestation object and store the public key.
+    Body (JSON): {key_id, attestation (base64), challenge}."""
+    cors = _figure_cors()
+    if request.method == "OPTIONS":
+        return Response(status_code=204, headers=cors)
+    if not _figure_attest_enabled():
+        return JSONResponse({"error": "attestation is disabled on this instance"}, status_code=400, headers=cors)
+    try:
+        body = await request.json()
+    except Exception:  # noqa: BLE001
+        return JSONResponse({"error": "invalid JSON body"}, status_code=400, headers=cors)
+    key_id = body.get("key_id")
+    attestation_b64 = body.get("attestation")
+    challenge = body.get("challenge")
+    if not key_id or not attestation_b64 or not challenge:
+        return JSONResponse({"error": "key_id, attestation and challenge are required"},
+                            status_code=400, headers=cors)
+    import base64
+    from cx_figure import attest as cxattest
+    try:
+        cxattest.verify_attestation(key_id, base64.b64decode(attestation_b64), challenge,
+                                    team_id=APPLE_TEAM_ID, bundle_id=FIGURE_BUNDLE_ID,
+                                    environment=APPATTEST_ENV, store=_attest_store())
+    except cxattest.AttestError as exc:
+        return JSONResponse({"error": "attestation failed: %s" % exc}, status_code=401, headers=cors)
+    except Exception as exc:  # noqa: BLE001
+        return JSONResponse({"error": "attestation could not be verified: %s" % exc},
+                            status_code=400, headers=cors)
+    return JSONResponse({"ok": True}, headers=cors)
+
+
+@mcp.custom_route("/figure/reconstruct", methods=["POST", "OPTIONS"])
+async def rest_figure_reconstruct(request: Request) -> Response:
+    """Reconstruct a photographed chart. Multipart `image` (<=10 MB) + optional `caption` +
+    `want_dashboard`; headers `X-Cx-Key-Id`, `X-Cx-Assertion`, `X-Cx-Challenge` carry the App Attest
+    assertion. Returns {data, config, provenance, dashboard_spec?} or {declined, provenance} / {error}."""
+    cors = _figure_cors()
+    if request.method == "OPTIONS":
+        return Response(status_code=204, headers=cors)
+
+    # Read the image + options from multipart (preferred) or a raw body.
+    content_type = request.headers.get("content-type", "")
+    caption = None
+    want_dashboard = False
+    part_media_type = None
+    try:
+        if content_type.startswith("multipart/form-data"):
+            form = await request.form()
+            part = form.get("image")
+            if part is None or not hasattr(part, "read"):
+                return JSONResponse({"error": "multipart body has no 'image' file part"},
+                                    status_code=400, headers=cors)
+            image_bytes = await part.read()
+            part_media_type = getattr(part, "content_type", None)
+            caption = form.get("caption") or None
+            want_dashboard = str(form.get("want_dashboard", "")).lower() in ("1", "true", "yes", "on")
+        else:
+            image_bytes = await request.body()
+            caption = request.query_params.get("caption") or None
+            want_dashboard = request.query_params.get("want_dashboard", "").lower() in ("1", "true", "yes", "on")
+    except Exception as exc:  # noqa: BLE001
+        return JSONResponse({"error": "could not read the image: %s" % exc}, status_code=400, headers=cors)
+    if not image_bytes:
+        return JSONResponse({"error": "no image in request"}, status_code=400, headers=cors)
+    if len(image_bytes) > FIGURE_IMAGE_MAX:
+        return JSONResponse({"error": "image larger than %d MB" % (FIGURE_IMAGE_MAX // (1024 * 1024))},
+                            status_code=413, headers=cors)
+
+    # App Attest gate → the cost caps are keyed on the attested key id (the real cost identity);
+    # the corrected per-IP cap is applied as a second key.
+    client_ip = _client_ip(request.scope) or "anon"
+    if _figure_attest_enabled():
+        key_id = request.headers.get("x-cx-key-id")
+        assertion = request.headers.get("x-cx-assertion")
+        challenge = request.headers.get("x-cx-challenge")
+        if not key_id or not assertion or not challenge:
+            return JSONResponse({"error": "missing App Attest assertion (X-Cx-Key-Id / X-Cx-Assertion / X-Cx-Challenge)"},
+                                status_code=401, headers=cors)
+        err = _verify_figure_assertion(key_id, assertion, image_bytes, challenge)
+        if err:
+            return JSONResponse({"error": "attestation failed: %s" % err}, status_code=401, headers=cors)
+        cap_key = "key:" + key_id
+    else:
+        cap_key = "ip:" + client_ip
+
+    # Per-minute (shared) + per-IP (corrected last-hop) + per-day caps. Dedup the keys so an
+    # attest-off call (where cap_key already IS the IP key) is not counted twice.
+    minute_keys = {cap_key, "ip:" + client_ip}
+    if any(_figure_rate_limited(k) for k in minute_keys):
+        return JSONResponse({"error": "rate limited: at most %d figure calls/min" % FIGURE_LIMIT_PER_MIN},
+                            status_code=429, headers=cors)
+    if _figure_over_daily_cap(cap_key):
+        return JSONResponse({"error": "daily limit reached: at most %d reconstructions/day" % FIGURE_ANON_PER_DAY},
+                            status_code=429, headers=cors)
+
+    media_type = part_media_type or _sniff_media_type(image_bytes)
+    out = _run_image_reconstruction(image_bytes, media_type, caption=caption, want_dashboard=want_dashboard)
+    if "error" in out:
+        msg = out["error"]
+        status = 503 if ("disabled" in msg or "paused" in msg) else 400
+        return JSONResponse(out, status_code=status, headers=cors)
+    return JSONResponse(out, headers=cors)
+
+
+@mcp.tool(
+    annotations={"title": "Reconstruct Figure From Image", "readOnlyHint": True,
+                 "destructiveHint": False, "openWorldHint": False},
+    description=(
+        "Reconstruct a chart image as a live CanvasXpress figure. Pass the image base64-encoded with "
+        "its media type (image/png or image/jpeg). Exact when the image is a saved CanvasXpress PNG "
+        "(the data is embedded), else read from the pixels by vision. Volcano/survival images are "
+        "declined (their values cannot be read from a picture). Returns {data, config, provenance} "
+        "(and dashboard_spec when want_dashboard), or {declined, provenance} / {error}."
+    ),
+)
+def reconstruct_figure_from_image(image_base64: str, media_type: str = "image/png",
+                                  caption: str | None = None, want_dashboard: bool = False) -> dict:
+    """Reconstruct a chart from an inline image (MCP clients). Never returns raw image bytes."""
+    import base64
+    try:
+        image_bytes = base64.b64decode(image_base64)
+    except Exception as exc:  # noqa: BLE001
+        return {"error": "image_base64 is not valid base64: %s" % exc}
+    if len(image_bytes) > FIGURE_IMAGE_MAX:
+        return {"error": "image larger than %d MB" % (FIGURE_IMAGE_MAX // (1024 * 1024))}
+    return _run_image_reconstruction(image_bytes, media_type or "image/png", caption=caption,
+                                     want_dashboard=want_dashboard)
 
 
 @mcp.tool(

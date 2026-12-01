@@ -1,0 +1,38 @@
+{
+  "graphType": "Scatter2D",
+  "title": "Response vs dose",
+  "xLabel": "Dose",
+  "yLabel": "Response",
+  "points": [
+    {
+      "series": "A",
+      "x": 1.0,
+      "y": 2.0
+    },
+    {
+      "series": "A",
+      "x": 2.0,
+      "y": 3.5
+    },
+    {
+      "series": "A",
+      "x": 3.0,
+      "y": 3.0
+    },
+    {
+      "series": "B",
+      "x": 4.0,
+      "y": 6.0
+    },
+    {
+      "series": "B",
+      "x": 5.0,
+      "y": 5.5
+    },
+    {
+      "series": "B",
+      "x": 6.0,
+      "y": 8.0
+    }
+  ]
+}

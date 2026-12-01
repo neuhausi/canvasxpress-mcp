@@ -1,0 +1,17 @@
+{
+  "page": 5,
+  "caption_contains": "Fig 1. It is essential to recognize the possibilit",
+  "bbox": [
+    1270,
+    1311,
+    1283,
+    1329
+  ],
+  "data_links_sample": [
+    "https://doi.org/10.1371/journal.pone.0293741",
+    "https://doi.org/10.1371/",
+    "https://doi.org/10.1371/journal.pone.0293741.g001",
+    "https://doi.org/10.1371/journal.pone.0293741.t001",
+    "https://doi.org/10.1371/journal.pone.0293741.t002"
+  ]
+}

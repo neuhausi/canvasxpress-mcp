@@ -1,0 +1,21 @@
+{
+  "graphType": "Pie",
+  "title": "Share by colour",
+  "categories": [
+    "Red",
+    "Green",
+    "Blue",
+    "Gold"
+  ],
+  "series": [
+    {
+      "name": "share",
+      "values": [
+        40,
+        25,
+        20,
+        15
+      ]
+    }
+  ]
+}

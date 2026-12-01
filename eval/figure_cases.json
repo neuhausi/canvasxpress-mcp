@@ -1,0 +1,20 @@
+{
+  "note": "Standalone eval cases for reconstruct_figure_from_url (the generate-config run_eval.py harness is unrelated). Each case is a CC-BY article URL + figure number with the expected reconstruction outcome. Run live via scripts/verify_figure_live.py.",
+  "cases": [
+    {
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9366861/",
+      "figure": 6,
+      "licence": "CC BY 4.0",
+      "expected_graphType": "Bar",
+      "expected_tier": 2,
+      "why": "grouped horizontal bar chart; no embedded data and no gene/survival table, so vision reconstruction"
+    }
+  ],
+  "image_cases": [
+    {
+      "image": "tests/fixtures/figure/tier1/plain.png",
+      "expected_tier": 1,
+      "why": "a saved CanvasXpress PNG embeds its exact {data, config}; the image route decodes it with no LLM call (iOS Figure-Capture plan P0). Run live via: scripts/verify_figure_live.py http://127.0.0.1:8899 --image (with CX_FIGURE_ATTEST=off)."
+    }
+  ]
+}

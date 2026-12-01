@@ -1,0 +1,32 @@
+{
+  "graphType": "Bar",
+  "title": "Measurements by group",
+  "xLabel": "Group",
+  "yLabel": "Count",
+  "categories": [
+    "A",
+    "B",
+    "C",
+    "D"
+  ],
+  "series": [
+    {
+      "name": "Alpha",
+      "values": [
+        10,
+        20,
+        15,
+        25
+      ]
+    },
+    {
+      "name": "Beta",
+      "values": [
+        12,
+        18,
+        8,
+        22
+      ]
+    }
+  ]
+}

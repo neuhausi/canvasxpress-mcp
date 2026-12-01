@@ -1,0 +1,18 @@
+{
+  "figure": 1,
+  "base_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13811407/",
+  "image_name": "figure-1.webp",
+  "image_url": "https://cdn.ncbi.nlm.nih.gov/pmc/blobs/990c/13811407/b6812db4769d/BMRI-2026-6754837-g004.webp",
+  "caption_contains": "Figure 1. Open in a new tab Preoperative and postoperative a",
+  "image_sha256": "daa7b02f9f0ae532a5be4d973a22e029fb78bb42bd018d7a633596de035009ab",
+  "data_links_expected": [
+    "https://doi.org/10.1016/S0140-6736(05)66459-8",
+    "https://doi.org/10.37825/2239-9747.1037",
+    "https://doi.org/10.1586/14779072.2015.1074861",
+    "https://doi.org/10.1155/bmri/6754837",
+    "10.1016/S0140-6736(05",
+    "10.37825/2239-9747.1037,",
+    "10.1586/14779072.2015.1074861,"
+  ],
+  "licence": "CC BY 4.0"
+}

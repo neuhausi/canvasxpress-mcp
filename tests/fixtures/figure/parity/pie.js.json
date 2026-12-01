@@ -1,0 +1,1 @@
+{"data":{"y":{"vars":["Red","Green","Blue","Gold"],"smps":["value"],"data":[[40],[25],[20],[15]]}},"config":{"graphType":"Pie","title":"Share by colour","xAxis":["value"],"showLegend":true,"showPieSampleLabel":false,"pieSegmentLabels":"outside","pieSegmentPrecision":0}}

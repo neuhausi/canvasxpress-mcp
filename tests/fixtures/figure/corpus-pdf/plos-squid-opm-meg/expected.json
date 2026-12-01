@@ -1,0 +1,17 @@
+{
+  "page": 3,
+  "caption_contains": "Fig 1. The AEFs were the result of 500 sound stimu",
+  "bbox": [
+    1439,
+    1915,
+    1452,
+    1933
+  ],
+  "data_links_sample": [
+    "https://doi.org/10.1371/journal.pone.0262669",
+    "https://doi.org/10.1371/journal.pone.0262669.g001",
+    "https://doi.org/10.1371/journal.pone.0262669.g002",
+    "https://doi.org/10.1371/journal.pone.0262669.g003",
+    "https://www.gnu.org/software/pspp/"
+  ]
+}

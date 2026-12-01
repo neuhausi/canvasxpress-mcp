@@ -1,0 +1,1 @@
+{"data":{"y":{"vars":["Alpha","Beta"],"smps":["A","B","C","D"],"data":[[10,20,15,25],[12,18,8,22]]}},"config":{"graphType":"Bar","title":"Measurements by group","smpTitle":"Group","xAxisTitle":"Count","showLegend":true}}

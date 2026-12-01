@@ -1,0 +1,36 @@
+{
+  "graphType": "Line",
+  "categories": [
+    "Jan",
+    "Feb",
+    "Mar",
+    "Apr",
+    "May"
+  ],
+  "series": [
+    {
+      "name": "North",
+      "values": [
+        5,
+        8,
+        6,
+        9,
+        12
+      ]
+    },
+    {
+      "name": "South",
+      "values": [
+        7,
+        6,
+        8,
+        7,
+        10
+      ]
+    }
+  ],
+  "axis_range": [
+    0,
+    14
+  ]
+}

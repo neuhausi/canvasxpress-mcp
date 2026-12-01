@@ -1,6 +1,6 @@
 """
 Tests for the caller identity recorded with each tool call: the real client IP
-(first hop of X-Forwarded-For behind the Apache proxy, else the socket peer) and
+(last hop of X-Forwarded-For — the one Apache appends — behind the proxy, else the socket peer) and
 the hashed X-API-Key id (never the raw key). Pure functions, no server needed.
 """
 
@@ -21,10 +21,11 @@ def _scope(headers=None, client=("127.0.0.1", 5555)):
     }
 
 
-def test_client_ip_prefers_first_forwarded_hop():
-    # Apache appends the caller; upstream proxies may already have added hops.
+def test_client_ip_uses_last_forwarded_hop():
+    # Apache APPENDS the real caller, so the real client is the LAST hop. Earlier hops are
+    # caller-supplied and spoofable, so trusting the first hop would let a caller forge any IP.
     s = _scope({"X-Forwarded-For": "203.0.113.9, 10.0.0.2"})
-    assert server._client_ip(s) == "203.0.113.9"
+    assert server._client_ip(s) == "10.0.0.2"
 
 
 def test_client_ip_header_is_case_insensitive():

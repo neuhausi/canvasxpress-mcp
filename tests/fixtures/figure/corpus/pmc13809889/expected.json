@@ -1,0 +1,20 @@
+{
+  "figure": 1,
+  "base_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13809889/",
+  "image_name": "figure-1.webp",
+  "image_url": "https://cdn.ncbi.nlm.nih.gov/pmc/blobs/4114/13809889/6f584e4b3b66/gkag1242fig1.webp",
+  "caption_contains": "Figure 1. Open in a new tab Schematic of the Inter-GDP const",
+  "image_sha256": "c0da89515133306cdca1e029c2575c120f8817d0153d448fe10dc121ba26ff08",
+  "data_links_expected": [
+    "/articles/instance/13809889/bin/gkag1242_supplemental_file.pdf",
+    "https://academic.oup.com/nar/article-lookup/doi/10.1093/nar/gkag1242#supplementary-data",
+    "https://doi.org/10.1038/334364a0",
+    "https://doi.org/10.1111/j.1742-4658.2009.07464.x",
+    "https://doi.org/10.1016/j.trechm.2019.07.002",
+    "https://doi.org/10.1093/nar/gkag1242",
+    "10.1038/334364a0",
+    "10.1111/j.1742-4658.2009.07464.x",
+    "10.1016/j.trechm.2019.07.002"
+  ],
+  "licence": "CC BY 4.0"
+}

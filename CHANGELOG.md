@@ -4,7 +4,23 @@ All notable changes to canvasxpress-mcp. Releases are tagged `vX.Y.Z`; pin a tag
 
 ## [Unreleased]
 
+### Fixed
+- **`_client_ip()` now takes the last `X-Forwarded-For` hop, not the first.** Apache appends the real
+  client, so the first hop is caller-supplied and spoofable; the per-IP limiter and call log trusted it.
+  Now reads the appended (last) hop. `X-Forwarded-For: 1.2.3.4, 5.6.7.8` → `5.6.7.8`.
+
 ### Added
+- **`reconstruct_figure_from_url` — publication figure → live CanvasXpress chart (`figure` extra).**
+  Given a CC-BY/open-access article URL and a figure number, fetches the article (robots.txt + licence
+  respected, paywalls refused), locates figure N (HTML or PDF), and rebuilds it via a tier ladder:
+  **Tier 1** exact when the data is embedded in the figure PNG, **Tier 3** from the paper's data table
+  for a volcano/survival figure when one is linked (native `Volcano`/`KaplanMeier`), else **Tier 2**
+  vision reconstruction. Returns `{data, config, provenance}` (+ `dashboard_spec` when
+  `want_dashboard`), never raw bytes. New guarded `_fetch_binary_url` (SSRF-checked on every redirect
+  hop, content-type allowlisted, size-capped). Controls: `CX_FIGURE_LIMIT_PER_MIN` (per-caller, default
+  5), `CX_FIGURE_DEADLINE_S` (whole-call, default 50), `CX_FIGURE_DISABLED` kill switch; vision/mapping
+  cost flows through `record_generation_cost`. Install with `pip install -e ".[figure]"`. New package
+  `src/cx_figure/`; `src/llm_providers.py` `complete()` gained an `images=` parameter.
 - **Semantic-type presentation defaults.** `generate_canvasxpress_config` now takes an optional
   `semantic_types` map (column → what the field *means*) and, when omitted, auto-infers it from
   column names + values. A deterministic MCP-layer step derives explicit CanvasXpress config from

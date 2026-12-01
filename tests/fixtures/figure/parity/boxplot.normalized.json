@@ -1,0 +1,32 @@
+{
+  "graphType": "Boxplot",
+  "title": "Level by dose",
+  "xLabel": "Dose",
+  "yLabel": "Level",
+  "boxes": [
+    {
+      "group": "Ctrl",
+      "min": 2,
+      "q1": 4,
+      "median": 6,
+      "q3": 8,
+      "max": 11
+    },
+    {
+      "group": "Low",
+      "min": 3,
+      "q1": 6,
+      "median": 8,
+      "q3": 10,
+      "max": 13
+    },
+    {
+      "group": "High",
+      "min": 5,
+      "q1": 9,
+      "median": 12,
+      "q3": 14,
+      "max": 18
+    }
+  ]
+}

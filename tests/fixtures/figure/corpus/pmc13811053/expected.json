@@ -1,0 +1,14 @@
+{
+  "figure": 1,
+  "base_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13811053/",
+  "image_name": "figure-1.webp",
+  "image_url": "https://cdn.ncbi.nlm.nih.gov/pmc/blobs/15ed/13811053/c13831fdf8bc/12887_2026_7598_Fig1_HTML.webp",
+  "caption_contains": "Fig. 1. Open in a new tab Study flow diagram showing enrolme",
+  "image_sha256": "d8dd0d7692a87d6005afb7a56873d30a363b4b788ff7a386d251d64af725b29e",
+  "data_links_expected": [
+    "https://doi.org/10.3390/jof6040331",
+    "https://doi.org/10.1186/s12887-026-07598-5",
+    "10.3390/jof6040331."
+  ],
+  "licence": "CC BY 4.0"
+}

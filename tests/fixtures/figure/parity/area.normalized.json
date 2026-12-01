@@ -1,0 +1,35 @@
+{
+  "graphType": "Area",
+  "title": "Amplitude over time",
+  "xLabel": "Month",
+  "yLabel": "Amplitude",
+  "categories": [
+    "Jan",
+    "Feb",
+    "Mar",
+    "Apr",
+    "May"
+  ],
+  "series": [
+    {
+      "name": "Signal",
+      "values": [
+        3,
+        6,
+        9,
+        7,
+        10
+      ]
+    },
+    {
+      "name": "Noise",
+      "values": [
+        1,
+        2,
+        2,
+        3,
+        2
+      ]
+    }
+  ]
+}

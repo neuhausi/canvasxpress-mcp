@@ -1,0 +1,17 @@
+{
+  "page": 3,
+  "caption_contains": "Fig 1. In the spirit of identifying a lower bound ",
+  "bbox": [
+    1147,
+    924,
+    1160,
+    942
+  ],
+  "data_links_sample": [
+    "https://doi.org/10.1371/journal.pone.0284212",
+    "https://github.com/PessoaP/",
+    "https://www.nih.gov/",
+    "https://doi.org/10.1371/journal.pone.0284212.g001",
+    "https://doi.org/10.1371/journal.pone.0284212.t001"
+  ]
+}

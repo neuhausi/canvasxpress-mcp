@@ -1,0 +1,38 @@
+{
+  "graphType": "Stacked",
+  "categories": [
+    "Q1",
+    "Q2",
+    "Q3"
+  ],
+  "series": [
+    {
+      "name": "P1",
+      "values": [
+        5,
+        7,
+        6
+      ]
+    },
+    {
+      "name": "P2",
+      "values": [
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "name": "P3",
+      "values": [
+        2,
+        3,
+        4
+      ]
+    }
+  ],
+  "axis_range": [
+    0,
+    16
+  ]
+}

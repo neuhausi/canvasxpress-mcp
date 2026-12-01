@@ -1,0 +1,1 @@
+{"data":{"y":{"vars":["P1","P2","P3"],"smps":["Q1","Q2","Q3"],"data":[[5,7,6],[3,4,5],[2,3,4]]}},"config":{"graphType":"Stacked","title":"Units by quarter","smpTitle":"Quarter","xAxisTitle":"Units","showLegend":true}}

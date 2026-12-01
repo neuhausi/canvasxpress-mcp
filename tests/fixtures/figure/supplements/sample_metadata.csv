@@ -1,0 +1,13 @@
+SampleID,Condition,Batch,ReadCount
+S00,ctrl,B0,1915229
+S01,treat,B1,1542492
+S02,ctrl,B2,2668903
+S03,treat,B0,4845405
+S04,treat,B1,1337982
+S05,ctrl,B2,2884028
+S06,treat,B0,3304518
+S07,treat,B1,4705180
+S08,ctrl,B2,4436308
+S09,treat,B0,4623813
+S10,treat,B1,3962842
+S11,treat,B2,2504795

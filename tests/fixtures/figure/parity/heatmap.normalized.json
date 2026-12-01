@@ -1,0 +1,35 @@
+{
+  "graphType": "Heatmap",
+  "title": "Expression matrix",
+  "rows": [
+    "R1",
+    "R2",
+    "R3"
+  ],
+  "cols": [
+    "C1",
+    "C2",
+    "C3",
+    "C4"
+  ],
+  "matrix": [
+    [
+      1,
+      2,
+      3,
+      4
+    ],
+    [
+      4,
+      3,
+      2,
+      1
+    ],
+    [
+      2,
+      4,
+      1,
+      3
+    ]
+  ]
+}

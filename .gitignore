@@ -39,3 +39,4 @@ rsconnect-python/
 .DS_Store
 .idea/
 .vscode/
+tests/figure/fidelity-runs.log

@@ -489,6 +489,30 @@ apachectl configtest && service httpd restart
 The server exposes the following tools over the MCP protocol (used by AI assistants
 such as Claude Desktop) and as REST endpoints (used by web pages and scripts directly).
 
+### `reconstruct_figure_from_url`
+
+Rebuild a published figure as a live CanvasXpress chart from its article URL and figure number.
+Requires the optional `figure` extra: `pip install -e ".[figure]"` (adds Pillow, openpyxl, pypdfium2);
+without it the tool returns a clear "not installed" message and the rest of the server is unaffected.
+
+Args: `url` (open-access article URL), `figure` (number), `want_dashboard` (bool — also emit a
+canvasxpress-dashboards single-panel spec). Returns `{data, config, provenance}` (+ `dashboard_spec`),
+or `{error}`. It never returns raw fetched bytes.
+
+How it rebuilds (tier ladder): **Tier 1** exact when the figure PNG carries CanvasXpress's embedded
+data; **Tier 3** from the paper's own data table for a volcano / survival figure when one is linked
+(native `Volcano` / `KaplanMeier`); else **Tier 2** by reading the chart image. `provenance` records
+the source URL, figure, tier, method, a rule-derived `confidence`, the licence, and `fetched_at`.
+
+**Open-access / legal policy.** Fetches honour `robots.txt`; a paywalled page or one with no CC licence
+on a non-allowlisted host is refused; the licence is recorded in provenance; the client sends a generic
+`User-Agent`, never user identity. Access controls are never circumvented.
+
+**Limits (image calls cost 10–50× a text call).** `CX_FIGURE_LIMIT_PER_MIN` (per-caller, default 5),
+`CX_FIGURE_DEADLINE_S` (whole-call, default 50 s — returns `timed out` rather than hanging),
+`CX_FIGURE_DISABLED` kill switch; vision/mapping spend flows through `CX_DAILY_COST_LIMIT_USD`.
+Live check: `scripts/verify_figure_live.py <endpoint>`.
+
 ### `generate_canvasxpress_config`
 
 Generate a new CanvasXpress config from a plain English description.

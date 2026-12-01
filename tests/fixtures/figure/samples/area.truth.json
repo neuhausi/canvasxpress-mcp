@@ -1,0 +1,36 @@
+{
+  "graphType": "Area",
+  "categories": [
+    "Jan",
+    "Feb",
+    "Mar",
+    "Apr",
+    "May"
+  ],
+  "series": [
+    {
+      "name": "Signal",
+      "values": [
+        3,
+        6,
+        9,
+        7,
+        10
+      ]
+    },
+    {
+      "name": "Noise",
+      "values": [
+        1,
+        2,
+        2,
+        3,
+        2
+      ]
+    }
+  ],
+  "axis_range": [
+    0,
+    12
+  ]
+}

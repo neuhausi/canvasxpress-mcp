@@ -1,0 +1,16 @@
+{
+  "figure": 1,
+  "base_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13811171/",
+  "image_name": "figure-1.webp",
+  "image_url": "https://cdn.ncbi.nlm.nih.gov/pmc/blobs/8f5d/13811171/8d9fe678fe5f/13023_2026_4474_Fig1_HTML.webp",
+  "caption_contains": "Fig. 1. Open in a new tab Structural and physicochemical imp",
+  "image_sha256": "c65eb4a2c0229f6a7a5e8b545b09d7af57943a1156e922e10e60f7169eb205af",
+  "data_links_expected": [
+    "#MOESM1",
+    "/articles/instance/13811171/bin/13023_2026_4474_MOESM1_ESM.docx",
+    "https://doi.org/10.1186/s13023-026-04474-4",
+    "https://doi.org/10.1016/j.ajhg.2014.03.013",
+    "10.1186/s13023-026-04474-4"
+  ],
+  "licence": "CC BY 4.0"
+}

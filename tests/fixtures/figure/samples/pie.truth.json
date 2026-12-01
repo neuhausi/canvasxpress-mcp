@@ -1,0 +1,21 @@
+{
+  "graphType": "Pie",
+  "categories": [
+    "Red",
+    "Green",
+    "Blue",
+    "Gold"
+  ],
+  "values": [
+    40,
+    25,
+    20,
+    15
+  ],
+  "shares_pct": [
+    40.0,
+    25.0,
+    20.0,
+    15.0
+  ]
+}

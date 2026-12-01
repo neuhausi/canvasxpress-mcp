@@ -1,0 +1,1 @@
+{"data":{"y":{"vars":["G1","G2"],"smps":["X","Y","Z"],"data":[[4,7,5],[6,3,8]]}},"config":{"graphType":"Dotplot","title":"Score by site","smpTitle":"Site","xAxisTitle":"Score","showLegend":true}}

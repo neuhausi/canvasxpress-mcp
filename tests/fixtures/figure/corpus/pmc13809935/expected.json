@@ -1,0 +1,30 @@
+{
+  "figure": 1,
+  "base_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13809935/",
+  "image_name": "figure-1.webp",
+  "image_url": "https://cdn.ncbi.nlm.nih.gov/pmc/blobs/f7d4/13809935/7dd6b5ce729d/rstb.2025.0298.f001.webp",
+  "caption_contains": "Figure 1. Open in a new tab Genetic diversity of the rice ye",
+  "image_sha256": "20582957ff19ad7f0260e148f05923dc6f9e5ba428ef45c4d7a90e31bab25e22",
+  "data_links_expected": [
+    "https://doi.org/10.6084/m9.figshare.c.8770233",
+    "#RSTB20250298C50",
+    "#RSTB20250298C23",
+    "#RSTB20250298TB1",
+    "#fig1",
+    "#fig4",
+    "/articles/instance/13809935/bin/rstb.2025.0298.zip",
+    "#RSTB20250298C56",
+    "https://doi.org/10.1016/j.tree.2025.12.002",
+    "https://doi.org/10.1002/dvdy.24183",
+    "https://doi.org/10.1111/j.2517-6161.1995.tb02031.x",
+    "#RSTB20250298C47",
+    "https://www.ncbi.nlm.nih.gov/nuccore/?term=PZ232301:PZ232655[pacc]",
+    "https://doi.org/10.1098/rstb.2025.0298",
+    "10.6084/m9.figshare.c.8770233",
+    "10.1016/j.tree.2025.12.002",
+    "10.1002/dvdy.24183",
+    "10.1111/j.2517-6161.1995.tb02031.x",
+    "10.1016/j.virusres.2023.199106"
+  ],
+  "licence": "CC BY 4.0"
+}

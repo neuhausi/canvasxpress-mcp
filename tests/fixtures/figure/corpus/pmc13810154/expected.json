@@ -1,0 +1,16 @@
+{
+  "figure": 1,
+  "base_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13810154/",
+  "image_name": "figure-1.webp",
+  "image_url": "https://cdn.ncbi.nlm.nih.gov/pmc/blobs/8dc9/13810154/517a6004c343/IID3-14-e70620-g003.webp",
+  "caption_contains": "Figure 1. Open in a new tab Identification of active compone",
+  "image_sha256": "7c00507c9fb71f1d6dd36a4b3ef535f828a445c08fe5f300b79e4ef5fe5875ed",
+  "data_links_expected": [
+    "https://doi.org/10.3389/fvets.2021.714800",
+    "https://doi.org/10.1016/j.jcmgh.2022.09.002",
+    "https://doi.org/10.1002/iid3.70620",
+    "10.3389/fvets.2021.714800.",
+    "10.1016/j.jcmgh.2022.09.002."
+  ],
+  "licence": "CC BY 4.0"
+}

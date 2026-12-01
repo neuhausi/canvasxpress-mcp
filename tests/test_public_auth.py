@@ -179,13 +179,16 @@ def test_ip_limit_ips_are_independent(ip_limit_2):
     assert _drive(ip_limit_2, headers=_xff("198.51.100.7"))[0] == 200  # other IP unaffected
 
 
-def test_ip_limit_uses_first_xff_hop(ip_limit_2):
-    # Proxy chains append; the caller is the FIRST hop (same rule as _client_ip).
+def test_ip_limit_uses_last_xff_hop(ip_limit_2):
+    # Apache APPENDS the real caller, so the limiter keys on the LAST hop (same rule as _client_ip).
+    # A spoofed first hop cannot dodge the cap, and cannot be used to frame another address.
     hdr = [("X-Forwarded-For", "203.0.113.5, 10.0.0.1")]
     _drive(ip_limit_2, headers=hdr)
     _drive(ip_limit_2, headers=hdr)
-    assert _drive(ip_limit_2, headers=hdr)[0] == 429
-    assert _drive(ip_limit_2, headers=_xff("10.0.0.1"))[0] == 200
+    assert _drive(ip_limit_2, headers=hdr)[0] == 429                 # 10.0.0.1 (last hop) over cap
+    spoof = [("X-Forwarded-For", "9.9.9.9, 10.0.0.1")]              # same real last hop
+    assert _drive(ip_limit_2, headers=spoof)[0] == 429              # still the 10.0.0.1 bucket
+    assert _drive(ip_limit_2, headers=_xff("198.51.100.7"))[0] == 200  # a different last hop is independent
 
 
 def test_ip_limit_health_and_options_exempt(ip_limit_2):

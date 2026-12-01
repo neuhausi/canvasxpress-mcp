@@ -3,7 +3,7 @@
   "$id": "https://canvasxpress.org/schema/canvasxpress-config-latest.schema.json",
   "title": "CanvasXpress configuration",
   "description": "Machine-generated schema for the CanvasXpress config object. Generated from CanvasXpress.doc (the engine's internal parameter registry) — do not hand-edit; re-run tools/schema/generate-config-schema.js.",
-  "x-cx-version": "75.1",
+  "x-cx-version": "75.3",
   "type": "object",
   "additionalProperties": true,
   "properties": {
@@ -10297,6 +10297,34 @@
       "x-cx-category": "DOE",
       "x-cx-nl": "{Extend|Do Not Extend} DOE to include variables / samples"
     },
+    "featureArrowheadHeight": {
+      "type": [
+        "integer",
+        "boolean"
+      ],
+      "description": "Total height in pixels of the arrowhead for arrow-style genome feature glyphs. 0 (default) flares the head to about 1.4x the body height, matching gggenes; a value larger than the feature height makes the head overhang the body by that much",
+      "default": 0,
+      "x-cx-false-disables": true,
+      "x-cx-category": "Genome Browser Features",
+      "x-cx-nl": "Set the feature arrowhead height to {_integer_}",
+      "x-cx-graphtypes": [
+        "Genome"
+      ]
+    },
+    "featureArrowheadWidth": {
+      "type": [
+        "integer",
+        "boolean"
+      ],
+      "description": "Length in pixels of the arrowhead for arrow-style genome feature glyphs (clamped to the terminal segment width)",
+      "default": 12,
+      "x-cx-false-disables": true,
+      "x-cx-category": "Genome Browser Features",
+      "x-cx-nl": "Set the feature arrowhead width to {_integer_}",
+      "x-cx-graphtypes": [
+        "Genome"
+      ]
+    },
     "featureCoordinateHeight": {
       "type": [
         "integer",
@@ -10361,6 +10389,16 @@
       "x-cx-false-disables": true,
       "x-cx-category": "Genome Browser Features",
       "x-cx-nl": "Set the feature height default to {_integer_}",
+      "x-cx-graphtypes": [
+        "Genome"
+      ]
+    },
+    "featureLegend": {
+      "type": "boolean",
+      "description": "Flag to draw a gggenes-style fill-by-gene legend (one colour swatch and name per distinct feature) below the genome feature tracks",
+      "default": false,
+      "x-cx-category": "Genome Browser Features",
+      "x-cx-nl": "{Draw|Do Not Draw} a gggenes-style fill-by-gene legend (one colour swatch and name per distinct feature) below the genome feature tracks",
       "x-cx-graphtypes": [
         "Genome"
       ]
@@ -10548,6 +10586,75 @@
         "Genome"
       ]
     },
+    "featureSeqLogoColorScheme": {
+      "type": [
+        "string",
+        "boolean"
+      ],
+      "description": "Colour scheme for sequence-logo letters",
+      "default": "nucleotide",
+      "enum": [
+        "nucleotide",
+        "nucleotide2",
+        "chemistry",
+        "chemistry2",
+        "hydrophobicity",
+        "base_pairing",
+        "clustalx",
+        "taylor",
+        "custom",
+        false
+      ],
+      "x-cx-false-disables": true,
+      "x-cx-category": "Genome Browser Features",
+      "x-cx-nl": "Set the feature seq logo color scheme to {_option_}",
+      "x-cx-graphtypes": [
+        "Genome"
+      ]
+    },
+    "featureSeqLogoHeight": {
+      "type": [
+        "integer",
+        "boolean"
+      ],
+      "description": "Default height in pixels of a sequence-logo track",
+      "default": 60,
+      "x-cx-false-disables": true,
+      "x-cx-category": "Genome Browser Features",
+      "x-cx-nl": "Set the feature seq logo height to {_integer_}",
+      "x-cx-graphtypes": [
+        "Genome"
+      ]
+    },
+    "featureSeqLogoMethod": {
+      "type": [
+        "string",
+        "boolean"
+      ],
+      "description": "Height method for sequence-logo tracks: information content (bits) or probability",
+      "default": "bits",
+      "enum": [
+        "bits",
+        "probability",
+        false
+      ],
+      "x-cx-false-disables": true,
+      "x-cx-category": "Genome Browser Features",
+      "x-cx-nl": "Set the feature seq logo method to {_option_}",
+      "x-cx-graphtypes": [
+        "Genome"
+      ]
+    },
+    "featureSeqLogoShowAxis": {
+      "type": "boolean",
+      "description": "Flag to show the y-axis (bits/probability scale) on sequence-logo tracks",
+      "default": true,
+      "x-cx-category": "Genome Browser Features",
+      "x-cx-nl": "{Show|Do Not Show} the y-axis (bits/probability scale) on sequence-logo tracks",
+      "x-cx-graphtypes": [
+        "Genome"
+      ]
+    },
     "featureSignalToNoiseHeight": {
       "type": [
         "integer",
@@ -10607,6 +10714,25 @@
       "default": false,
       "x-cx-category": "Genome Browser Features",
       "x-cx-nl": "{Use|Do Not Use} to stagger the features in the genome panel",
+      "x-cx-graphtypes": [
+        "Genome"
+      ]
+    },
+    "featureStyle": {
+      "type": [
+        "string",
+        "boolean"
+      ],
+      "description": "Render style for genome feature (gene) tracks: box = exon rectangles (default); arrow = an arrow-capped gene glyph pointing in the transcription direction (gggenes-style gene map). Can also be set per track or per feature (shape:arrow)",
+      "default": "box",
+      "enum": [
+        "box",
+        "arrow",
+        false
+      ],
+      "x-cx-false-disables": true,
+      "x-cx-category": "Genome Browser Features",
+      "x-cx-nl": "Set the feature style to {_option_}",
       "x-cx-graphtypes": [
         "Genome"
       ]
@@ -10684,6 +10810,7 @@
         "box",
         "bar",
         "heatmap",
+        "seqlogo",
         "sequence",
         "triangle",
         "line",
@@ -13457,7 +13584,7 @@
         "string",
         "boolean"
       ],
-      "description": "Chromosome number",
+      "description": "Chromosome number to display. The special value \"all\" renders a whole-genome karyotype: every chromosome of the assembly as a horizontal ideogram in a grid (one shared bp-to-pixel scale, so the longest chromosome fills a column and shorter ones are proportionally shorter). In karyotype mode each track/feature is placed on its chromosome by a chr field (feature.chr overrides track.chr)",
       "default": "1",
       "x-cx-false-disables": true,
       "x-cx-category": "Ideograms",
@@ -13492,6 +13619,39 @@
       "x-cx-false-disables": true,
       "x-cx-category": "Ideograms",
       "x-cx-nl": "Set the ideogram height to {_integer_}",
+      "x-cx-graphtypes": [
+        "Circular",
+        "Genome"
+      ]
+    },
+    "ideogramHighlights": {
+      "type": [
+        "array",
+        "boolean",
+        "string",
+        "number"
+      ],
+      "description": "Array of objects used to highlight regions or positions on the ideogram band track. Each object may define a region box (requires both start and end in genomic coordinates) or a position marker (requires start or position in genomic coordinates). Recognized keys: start, end, position, color (fill), outline (border color), opacity (0-1 box fill transparency), label (tooltip text), group (legend category; markers sharing a group share a color and appear once in the legend), side (top or bottom marker lane) and shape (marker shape, triangle by default). Example: [ { start : 41000000, end : 55000000, color : \"rgb(255,0,0)\", label : \"Region of interest\" }, { position : 93500000, group : \"Pathogenic\", color : \"rgb(214,39,40)\" } ]",
+      "default": [],
+      "x-cx-false-disables": true,
+      "x-cx-scalar-autowrap": true,
+      "x-cx-category": "Ideograms",
+      "x-cx-nl": "Highlight the ideogram regions with {_array_}",
+      "x-cx-graphtypes": [
+        "Circular",
+        "Genome"
+      ]
+    },
+    "ideogramLayoutColumns": {
+      "type": [
+        "integer",
+        "boolean"
+      ],
+      "description": "Number of grid columns when ideogramChromosomeNumber is \"all\" (whole-genome karyotype). 0 = a single column (all chromosomes stacked). Ignored for a single chromosome",
+      "default": 0,
+      "x-cx-false-disables": true,
+      "x-cx-category": "Ideograms",
+      "x-cx-nl": "Lay the karyotype out in {_integer_} columns",
       "x-cx-graphtypes": [
         "Circular",
         "Genome"

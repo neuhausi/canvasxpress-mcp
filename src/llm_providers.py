@@ -197,6 +197,68 @@ MODEL = os.environ.get("LLM_MODEL", "") or _DEFAULTS.get(PROVIDER, "")
 VALID_PROVIDERS = set(_DEFAULTS.keys())
 
 
+class ProviderError(RuntimeError):
+    """A provider cannot satisfy the request as asked (e.g. no image support)."""
+
+
+# ---------------------------------------------------------------------------
+# Image input (vision). Images are downscaled + re-encoded JPEG once in complete()
+# so a large photo does not become a large prompt; providers receive {bytes, media_type}.
+# ---------------------------------------------------------------------------
+
+_IMAGE_MAX_EDGE = 1568   # Anthropic's long-edge recommendation; others tolerate it fine.
+_IMAGE_JPEG_Q = 85
+
+
+def _downscale_image(raw: bytes, media_type: str) -> tuple:
+    """Return (bytes, media_type) downscaled to <=_IMAGE_MAX_EDGE on the long edge and re-encoded
+    JPEG q85. SVG (text) and unreadable bytes pass through unchanged."""
+    if media_type == "image/svg+xml":
+        return raw, media_type
+    try:
+        import io
+        from PIL import Image
+        img = Image.open(io.BytesIO(raw))
+        img.load()
+        if img.mode not in ("RGB", "L"):
+            img = img.convert("RGB")
+        w, h = img.size
+        scale = _IMAGE_MAX_EDGE / float(max(w, h))
+        if scale < 1.0:
+            img = img.resize((max(1, int(w * scale)), max(1, int(h * scale))))
+        buf = io.BytesIO()
+        img.save(buf, format="JPEG", quality=_IMAGE_JPEG_Q)
+        return buf.getvalue(), "image/jpeg"
+    except Exception:  # noqa: BLE001 - unreadable image: send original, let the API decide
+        return raw, media_type
+
+
+def _prepare_images(images):
+    """Normalise + downscale a list of {bytes, media_type} image dicts."""
+    out = []
+    for item in images or []:
+        raw = item["bytes"]
+        mt = item.get("media_type") or "image/png"
+        data, mt = _downscale_image(raw, mt)
+        out.append({"bytes": data, "media_type": mt})
+    return out
+
+
+def _anthropic_image_blocks(images):
+    import base64
+    return [{"type": "image", "source": {"type": "base64", "media_type": im["media_type"],
+                                         "data": base64.b64encode(im["bytes"]).decode("ascii")}}
+            for im in images]
+
+
+def _openai_image_parts(images):
+    import base64
+    return [{"type": "image_url",
+             "image_url": {"url": "data:%s;base64,%s" % (
+                 im["media_type"], base64.b64encode(im["bytes"]).decode("ascii"))}}
+            for im in images]
+
+
 # ---------------------------------------------------------------------------
 # Lazy-loaded clients (one per process)
 # ---------------------------------------------------------------------------
@@ -482,15 +544,17 @@ def _complete_anthropic(
     temperature: float,
     max_tokens: int,
     system_suffix: str = "",
+    images=None,
 ) -> tuple[str, dict]:
     """Call the Anthropic API directly, with the stable system prompt cached."""
     client = _get_anthropic()
+    content = (_anthropic_image_blocks(images) + [{"type": "text", "text": user}]) if images else user
     message = client.messages.create(
         model=model,
         max_tokens=max_tokens,
         temperature=temperature,
         system=_anthropic_system_blocks(system, system_suffix),
-        messages=[{"role": "user", "content": user}],
+        messages=[{"role": "user", "content": content}],
     )
     text = message.content[0].text
     return text, _anthropic_usage(message)
@@ -506,6 +570,7 @@ def _complete_bedrock(
     model: str,
     temperature: float,
     max_tokens: int,
+    images=None,
 ) -> tuple[str, dict]:
     """
     Call an Anthropic model via Amazon Bedrock using the Converse API.
@@ -519,9 +584,17 @@ def _complete_bedrock(
     if temperature is not None and model not in _BEDROCK_NO_TEMPERATURE:
         inference_config["temperature"] = temperature
 
+    # Bedrock Converse carries images in its own image content block (format + raw bytes),
+    # not the Anthropic base64 source shape.
+    user_content = []
+    for im in (images or []):
+        fmt = im["media_type"].split("/")[-1]
+        user_content.append({"image": {"format": "jpeg" if fmt == "jpeg" else fmt,
+                                       "source": {"bytes": im["bytes"]}}})
+    user_content.append({"text": user})
     body = {
         "system": [{"text": system}],
-        "messages": [{"role": "user", "content": [{"text": user}]}],
+        "messages": [{"role": "user", "content": user_content}],
         "inferenceConfig": inference_config,
     }
 
@@ -556,6 +629,7 @@ def _complete_ollama(
     model: str,
     temperature: float,
     max_tokens: int,
+    images=None,
 ) -> tuple[str, dict]:
     """
     Call a locally hosted model via Ollama's OpenAI-compatible /chat endpoint.
@@ -563,6 +637,9 @@ def _complete_ollama(
     Ollama must be running:  ollama serve
     Model must be pulled:    ollama pull <model>
     """
+    if images:
+        raise ProviderError("images not supported by this provider")
+
     try:
         import httpx
     except ImportError:
@@ -611,16 +688,18 @@ def _complete_openai(
     model: str,
     temperature: float,
     max_tokens: int,
+    images=None,
 ) -> tuple[str, dict]:
     """Call the OpenAI API directly (api.openai.com)."""
     client = _get_openai()
 
+    user_msg = ([{"type": "text", "text": user}] + _openai_image_parts(images)) if images else user
     response = _openai_chat_create(
         client,
         model,
         [
             {"role": "system", "content": system},
-            {"role": "user",   "content": user},
+            {"role": "user",   "content": user_msg},
         ],
         temperature,
         max_tokens=max_tokens,
@@ -641,6 +720,7 @@ def _complete_openai_corporate(
     model: str,
     temperature: float,
     max_tokens: int,
+    images=None,
 ) -> tuple[str, dict]:
     """
     Call an OpenAI-compatible API via a corporate/custom gateway.
@@ -650,12 +730,13 @@ def _complete_openai_corporate(
     """
     client = _get_openai_corporate()
 
+    user_msg = ([{"type": "text", "text": user}] + _openai_image_parts(images)) if images else user
     response = _openai_chat_create(
         client,
         model,
         [
             {"role": "system", "content": system},
-            {"role": "user",   "content": user},
+            {"role": "user",   "content": user_msg},
         ],
         temperature,
         max_tokens=max_tokens,
@@ -677,6 +758,7 @@ def _complete_gateway(
     temperature: float,
     max_tokens: int,
     system_suffix: str = "",
+    images=None,
 ) -> tuple[str, dict]:
     """
     Route to the correct corporate gateway endpoint based on model name.
@@ -686,12 +768,13 @@ def _complete_gateway(
     """
     if _is_anthropic_model(model):
         client = _get_gateway_anthropic()
+        content = (_anthropic_image_blocks(images) + [{"type": "text", "text": user}]) if images else user
         message = client.messages.create(
             model=model,
             max_tokens=max_tokens,
             temperature=temperature,
             system=_anthropic_system_blocks(system, system_suffix),
-            messages=[{"role": "user", "content": user}],
+            messages=[{"role": "user", "content": content}],
         )
         text = message.content[0].text
         return text, _anthropic_usage(message)
@@ -699,13 +782,14 @@ def _complete_gateway(
         client = _get_gateway_openai()
         # gpt-5+ models require max_completion_tokens instead of max_tokens
         token_param = "max_completion_tokens" if "gpt-5" in model else "max_tokens"
+        user_msg = ([{"type": "text", "text": user}] + _openai_image_parts(images)) if images else user
         response = _openai_chat_create(
             client,
             model,
             [
                 {"role": "system",
                  "content": system + ("\n" + system_suffix if system_suffix else "")},
-                {"role": "user",   "content": user},
+                {"role": "user",   "content": user_msg},
             ],
             temperature,
             **{token_param: max_tokens},
@@ -725,15 +809,21 @@ def _complete_gemini(
     model: str,
     temperature: float,
     max_tokens: int,
+    images=None,
 ) -> tuple[str, dict]:
     """Call the Google Gemini API."""
     from google.genai import types as _genai_types
 
     client = _get_gemini()
 
+    if images:
+        contents = [_genai_types.Part.from_bytes(data=im["bytes"], mime_type=im["media_type"])
+                    for im in images] + [user]
+    else:
+        contents = user
     response = client.models.generate_content(
         model=model,
-        contents=user,
+        contents=contents,
         config=_genai_types.GenerateContentConfig(
             system_instruction=system,
             temperature=temperature,
@@ -774,6 +864,7 @@ def complete(
     temperature: float = 0.0,
     max_tokens: int = 1500,
     system_suffix: str = "",
+    images=None,
 ) -> tuple[str, dict]:
     """
     Send a system + user prompt to the configured LLM provider.
@@ -809,6 +900,7 @@ def complete(
 
     effective_model = model or MODEL
     fn = _DISPATCH[PROVIDER]
+    prepared_images = _prepare_images(images) if images else None
 
     log.debug(
         "LLM call: provider=%s model=%s temperature=%s max_tokens=%s",
@@ -826,6 +918,7 @@ def complete(
             temperature=temperature,
             max_tokens=max_tokens,
             system_suffix=system_suffix,
+            images=prepared_images,
         )
     else:
         kwargs = dict(
@@ -834,6 +927,7 @@ def complete(
             model=effective_model,
             temperature=temperature,
             max_tokens=max_tokens,
+            images=prepared_images,
         )
 
     # Trace the call (see _LLM_TRACE). The stable system prompt is the cached

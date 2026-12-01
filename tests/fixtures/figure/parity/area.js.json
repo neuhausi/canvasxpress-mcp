@@ -1,0 +1,1 @@
+{"data":{"y":{"vars":["Signal","Noise"],"smps":["Jan","Feb","Mar","Apr","May"],"data":[[3,6,9,7,10],[1,2,2,3,2]]}},"config":{"graphType":"Area","title":"Amplitude over time","smpTitle":"Month","xAxisTitle":"Amplitude","showLegend":true}}

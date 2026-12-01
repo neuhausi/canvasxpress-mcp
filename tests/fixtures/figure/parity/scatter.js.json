@@ -1,0 +1,1 @@
+{"data":{"y":{"vars":["p0","p1","p2","p3","p4","p5"],"smps":["x","y"],"data":[[1,2],[2,3.5],[3,3],[4,6],[5,5.5],[6,8]]},"z":{"Series":["A","A","A","B","B","B"]}},"config":{"graphType":"Scatter2D","xAxis":["x"],"yAxis":["y"],"colorBy":"Series","title":"Response vs dose","xAxisTitle":"Dose","yAxisTitle":"Response","showLegend":true}}

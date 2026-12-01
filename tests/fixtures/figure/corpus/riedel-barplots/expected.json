@@ -1,0 +1,17 @@
+{
+  "figure": 6,
+  "base_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9366861/",
+  "image_name": "figure-6.jpg",
+  "image_url": "https://cdn.ncbi.nlm.nih.gov/pmc/blobs/4f86/9366861/3b77e4b2288f/cs-136-cs20220287-g6.jpg",
+  "caption_contains": "Figure 6. Identifying fields that would benefit from interve",
+  "image_sha256": "941d97ecf64a60f91bb4269bad918cd3d904f7514d7e5a6a9ce2a15397fc4905",
+  "data_links_expected": [
+    "/articles/instance/9366861/bin/CS-2022-0287_supp.pdf",
+    "https://github.com/quest-bih/barzooka",
+    "https://osf.io/rkxmq/",
+    "https://doi.org/10.1371/journal.pbio.1002128",
+    "https://doi.org/10.1042/CS20220287",
+    "10.1371/journal.pbio.1002128"
+  ],
+  "licence": "CC BY 4.0"
+}

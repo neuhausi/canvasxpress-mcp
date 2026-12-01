@@ -1,0 +1,1 @@
+{"data":{"y":{"vars":["North","South"],"smps":["Jan","Feb","Mar","Apr","May"],"data":[[5,8,6,9,12],[7,6,8,7,10]]}},"config":{"graphType":"Line","title":"Sales over time","smpTitle":"Month","xAxisTitle":"Sales","showLegend":true}}

@@ -1,0 +1,29 @@
+{
+  "graphType": "Dotplot",
+  "title": "Score by site",
+  "xLabel": "Site",
+  "yLabel": "Score",
+  "categories": [
+    "X",
+    "Y",
+    "Z"
+  ],
+  "series": [
+    {
+      "name": "G1",
+      "values": [
+        4,
+        7,
+        5
+      ]
+    },
+    {
+      "name": "G2",
+      "values": [
+        6,
+        3,
+        8
+      ]
+    }
+  ]
+}
