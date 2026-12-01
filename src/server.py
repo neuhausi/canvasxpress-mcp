@@ -48,6 +48,7 @@ import cx_synonyms
 import cloud_meter
 import asyncio
 import cx_validate
+import cx_migrate
 import cx_engine
 import cx_render
 import cx_dashboard
@@ -1973,6 +1974,33 @@ def render_canvasxpress_config(data: dict, config: dict,
         return {"success": True, "mimeType": "image/png", "base64": b64}
     except Exception as exc:  # noqa: BLE001
         return {"success": False, "error": str(exc)}
+
+
+@mcp.tool(
+    annotations={"title": "Convert Plotly to CanvasXpress", "readOnlyHint": True,
+                 "destructiveHint": False, "openWorldHint": False},
+    description="Convert a Plotly figure (the {data, layout} JSON) into a CanvasXpress figure so "
+                "an existing chart can move off Plotly with no rewrite. Covers scatter (Scatter2D/"
+                "Line), bar (Bar/Stacked), box (Boxplot), heatmap, histogram and pie; maps title, "
+                "axis titles and barmode. Returns {graphType, data, config, unsupported} — any key "
+                "not translated is listed in `unsupported`, never silently dropped."
+)
+def convert_plotly_to_canvasxpress(figure_json: dict) -> dict:
+    return cx_migrate.plotly_to_canvasxpress(figure_json)
+
+
+@mcp.tool(
+    annotations={"title": "Convert Highcharts to CanvasXpress", "readOnlyHint": True,
+                 "destructiveHint": False, "openWorldHint": False},
+    description="Convert a Highcharts `options` object into a CanvasXpress figure so an existing "
+                "chart can move off Highcharts with no rewrite. Maps chart.type "
+                "(line/column/bar/scatter/pie/boxplot/heatmap/area) to the matching CanvasXpress "
+                "graphType, plus series, xAxis/yAxis titles and categories, and title. Returns "
+                "{graphType, data, config, unsupported} — any key not translated is listed in "
+                "`unsupported`, never silently dropped."
+)
+def convert_highcharts_to_canvasxpress(options: dict) -> dict:
+    return cx_migrate.highcharts_to_canvasxpress(options)
 
 
 @mcp.custom_route("/schema/{name}", methods=["GET"])

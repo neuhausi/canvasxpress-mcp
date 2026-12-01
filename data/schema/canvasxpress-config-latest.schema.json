@@ -3,7 +3,7 @@
   "$id": "https://canvasxpress.org/schema/canvasxpress-config-latest.schema.json",
   "title": "CanvasXpress configuration",
   "description": "Machine-generated schema for the CanvasXpress config object. Generated from CanvasXpress.doc (the engine's internal parameter registry) — do not hand-edit; re-run tools/schema/generate-config-schema.js.",
-  "x-cx-version": "75.3",
+  "x-cx-version": "75.4",
   "type": "object",
   "additionalProperties": true,
   "properties": {
@@ -5150,6 +5150,18 @@
       "x-cx-nl": "Set the correlation type to {_option_}",
       "x-cx-graphtypes": [
         "Correlation"
+      ]
+    },
+    "curvedContourLabels": {
+      "type": "boolean",
+      "description": "Draw contour level labels curved along the iso-line, with a gap in the line",
+      "default": false,
+      "x-cx-category": "Contours",
+      "x-cx-nl": "Set the curved contour labels to {_boolean_}",
+      "x-cx-graphtypes": [
+        "Pareto",
+        "Heatmap",
+        "Scatter2D"
       ]
     },
     "customLegend": {
@@ -16544,6 +16556,202 @@
         "WordCloud"
       ]
     },
+    "lineLabelAlign": {
+      "type": [
+        "string",
+        "boolean"
+      ],
+      "description": "Alignment (or position) for the the curved line-tracing label drawn when showLineLabels is set, shared by Line series, Contour iso-lines and density curves. Align maps to the arc-length position along the line (left=0.25, center=0.5, right=0.75 -- Line series and density curves only; Contour samples several candidate positions per label to avoid overlap, so Align does not apply there) and Baseline places it above/on/below the line; Color \"auto\" (default) uses the line's own color",
+      "default": "left",
+      "enum": [
+        "left",
+        "center",
+        "right",
+        false
+      ],
+      "x-cx-false-disables": true,
+      "x-cx-category": "Line Graphs",
+      "x-cx-nl": "Align the line label to the {_option_}",
+      "x-cx-graphtypes": [
+        "Area",
+        "AreaLine",
+        "BarLine",
+        "DotLine",
+        "Line",
+        "ParallelCoordinates",
+        "Pareto",
+        "StackedLine",
+        "StackedPercentLine"
+      ]
+    },
+    "lineLabelBaseline": {
+      "type": [
+        "string",
+        "boolean"
+      ],
+      "description": "Baseline (or reference line) for the the curved line-tracing label drawn when showLineLabels is set, shared by Line series, Contour iso-lines and density curves. Align maps to the arc-length position along the line (left=0.25, center=0.5, right=0.75 -- Line series and density curves only; Contour samples several candidate positions per label to avoid overlap, so Align does not apply there) and Baseline places it above/on/below the line; Color \"auto\" (default) uses the line's own color",
+      "default": "top",
+      "enum": [
+        "top",
+        "middle",
+        "bottom",
+        false
+      ],
+      "x-cx-false-disables": true,
+      "x-cx-category": "Line Graphs",
+      "x-cx-nl": "Set the line label baseline to {_option_}",
+      "x-cx-graphtypes": [
+        "Area",
+        "AreaLine",
+        "BarLine",
+        "DotLine",
+        "Line",
+        "ParallelCoordinates",
+        "Pareto",
+        "StackedLine",
+        "StackedPercentLine"
+      ]
+    },
+    "lineLabelColor": {
+      "type": [
+        "string",
+        "boolean"
+      ],
+      "format": "cx-color",
+      "description": "Color for the text in the curved line-tracing label drawn when showLineLabels is set, shared by Line series, Contour iso-lines and density curves. Align maps to the arc-length position along the line (left=0.25, center=0.5, right=0.75 -- Line series and density curves only; Contour samples several candidate positions per label to avoid overlap, so Align does not apply there) and Baseline places it above/on/below the line; Color \"auto\" (default) uses the line's own color",
+      "default": "auto",
+      "x-cx-false-disables": true,
+      "x-cx-category": "Line Graphs",
+      "x-cx-nl": "Color the line label {_color_}",
+      "x-cx-graphtypes": [
+        "Area",
+        "AreaLine",
+        "BarLine",
+        "DotLine",
+        "Line",
+        "ParallelCoordinates",
+        "Pareto",
+        "StackedLine",
+        "StackedPercentLine"
+      ]
+    },
+    "lineLabelFontSize": {
+      "type": [
+        "integer",
+        "boolean"
+      ],
+      "description": "Font size for the text in the curved line-tracing label drawn when showLineLabels is set, shared by Line series, Contour iso-lines and density curves. Align maps to the arc-length position along the line (left=0.25, center=0.5, right=0.75 -- Line series and density curves only; Contour samples several candidate positions per label to avoid overlap, so Align does not apply there) and Baseline places it above/on/below the line; Color \"auto\" (default) uses the line's own color. Be aware that auto scaling font must be turned off for this property to take effect. A more convenient way to modify the size is to use the lineLabelScaleFontFactor",
+      "default": 16,
+      "x-cx-false-disables": true,
+      "x-cx-category": "Line Graphs",
+      "x-cx-nl": "Set the line label font size to {_integer_}",
+      "x-cx-graphtypes": [
+        "Area",
+        "AreaLine",
+        "BarLine",
+        "DotLine",
+        "Line",
+        "ParallelCoordinates",
+        "Pareto",
+        "StackedLine",
+        "StackedPercentLine"
+      ]
+    },
+    "lineLabelFontStyle": {
+      "type": [
+        "string",
+        "boolean"
+      ],
+      "description": "Font style for the the curved line-tracing label drawn when showLineLabels is set, shared by Line series, Contour iso-lines and density curves. Align maps to the arc-length position along the line (left=0.25, center=0.5, right=0.75 -- Line series and density curves only; Contour samples several candidate positions per label to avoid overlap, so Align does not apply there) and Baseline places it above/on/below the line; Color \"auto\" (default) uses the line's own color",
+      "default": "bold",
+      "enum": [
+        "",
+        "bold",
+        "italic",
+        "bold italic",
+        false
+      ],
+      "x-cx-false-disables": true,
+      "x-cx-category": "Line Graphs",
+      "x-cx-nl": "Set the line label font style to {_option_}",
+      "x-cx-graphtypes": [
+        "Area",
+        "AreaLine",
+        "BarLine",
+        "DotLine",
+        "Line",
+        "ParallelCoordinates",
+        "Pareto",
+        "StackedLine",
+        "StackedPercentLine"
+      ]
+    },
+    "lineLabelMargin": {
+      "type": [
+        "number",
+        "boolean"
+      ],
+      "description": "Margin to pad or separate the characters in the the curved line-tracing label drawn when showLineLabels is set, shared by Line series, Contour iso-lines and density curves. Align maps to the arc-length position along the line (left=0.25, center=0.5, right=0.75 -- Line series and density curves only; Contour samples several candidate positions per label to avoid overlap, so Align does not apply there) and Baseline places it above/on/below the line; Color \"auto\" (default) uses the line's own color",
+      "default": 5,
+      "x-cx-false-disables": true,
+      "x-cx-category": "Line Graphs",
+      "x-cx-nl": "Set the line label margin to {_float_}",
+      "x-cx-graphtypes": [
+        "Area",
+        "AreaLine",
+        "BarLine",
+        "DotLine",
+        "Line",
+        "ParallelCoordinates",
+        "Pareto",
+        "StackedLine",
+        "StackedPercentLine"
+      ]
+    },
+    "lineLabelRotate": {
+      "type": [
+        "integer",
+        "boolean"
+      ],
+      "description": "Rotation in degrees for the the curved line-tracing label drawn when showLineLabels is set, shared by Line series, Contour iso-lines and density curves. Align maps to the arc-length position along the line (left=0.25, center=0.5, right=0.75 -- Line series and density curves only; Contour samples several candidate positions per label to avoid overlap, so Align does not apply there) and Baseline places it above/on/below the line; Color \"auto\" (default) uses the line's own color",
+      "default": 0,
+      "x-cx-false-disables": true,
+      "x-cx-category": "Line Graphs",
+      "x-cx-nl": "Rotate the line label {_integer_} degrees",
+      "x-cx-graphtypes": [
+        "Area",
+        "AreaLine",
+        "BarLine",
+        "DotLine",
+        "Line",
+        "ParallelCoordinates",
+        "Pareto",
+        "StackedLine",
+        "StackedPercentLine"
+      ]
+    },
+    "lineLabelScaleFontFactor": {
+      "type": [
+        "number",
+        "boolean"
+      ],
+      "description": "Scaling factor used to increase or decrease the the curved line-tracing label drawn when showLineLabels is set, shared by Line series, Contour iso-lines and density curves. Align maps to the arc-length position along the line (left=0.25, center=0.5, right=0.75 -- Line series and density curves only; Contour samples several candidate positions per label to avoid overlap, so Align does not apply there) and Baseline places it above/on/below the line; Color \"auto\" (default) uses the line's own color font size in the canvas",
+      "default": 1,
+      "x-cx-false-disables": true,
+      "x-cx-category": "Line Graphs",
+      "x-cx-nl": "{Increase|Decrease} the size of the line label by a factor of {_float_}",
+      "x-cx-graphtypes": [
+        "Area",
+        "AreaLine",
+        "BarLine",
+        "DotLine",
+        "Line",
+        "ParallelCoordinates",
+        "Pareto",
+        "StackedLine",
+        "StackedPercentLine"
+      ]
+    },
     "linePatterns": {
       "type": [
         "array",
@@ -18422,6 +18630,20 @@
       "x-cx-nl": "{Make|Do Not Make} parents move when a child is moved",
       "x-cx-graphtypes": [
         "Network"
+      ]
+    },
+    "nUpSetIntersections": {
+      "type": [
+        "integer",
+        "boolean"
+      ],
+      "description": "Keep only the top N intersection columns after sorting and filtering (0 = all)",
+      "default": 0,
+      "x-cx-false-disables": true,
+      "x-cx-category": "UpSet Plots",
+      "x-cx-nl": "Set the n up set intersections to {_integer_}",
+      "x-cx-graphtypes": [
+        "Heatmap"
       ]
     },
     "nUpSets": {
@@ -27218,6 +27440,24 @@
         "StackedPercentLine"
       ]
     },
+    "showLineLabels": {
+      "type": "boolean",
+      "description": "Draw a curved label tracing a line/polyline (geomtextpath-style): a Line series name, a Contour iso-line level, or a density curve set name -- in the line's own color by default, instead of a legend",
+      "default": false,
+      "x-cx-category": "Line Graphs",
+      "x-cx-nl": "Set the show line labels to {_boolean_}",
+      "x-cx-graphtypes": [
+        "Area",
+        "AreaLine",
+        "BarLine",
+        "DotLine",
+        "Line",
+        "ParallelCoordinates",
+        "Pareto",
+        "StackedLine",
+        "StackedPercentLine"
+      ]
+    },
     "showLineLegend": {
       "type": "boolean",
       "description": "Flag to show/hide the legend line",
@@ -34677,6 +34917,41 @@
         "Heatmap"
       ]
     },
+    "upsetAnnotationPanels": {
+      "type": [
+        "array",
+        "boolean",
+        "string",
+        "number"
+      ],
+      "description": "Per-intersection annotation panels drawn above the UpSet plot (complex-upset style): array of {type:\"boxplot\"|\"violin\", label, color, height}. label names the variable-level data.z continuous annotation to plot; its values are grouped by intersection membership and summarized as one box/violin per intersection column, sharing the same x-axis as the matrix. A column covered by upsetQueries draws in that query's colour instead of the panel's own color. Never shows the raw per-element data points -- boxplot/violin summaries only.",
+      "default": [],
+      "x-cx-false-disables": true,
+      "x-cx-scalar-autowrap": true,
+      "x-cx-category": "UpSet Plots",
+      "x-cx-nl": "Set the upset annotation panels to {_array_}",
+      "x-cx-graphtypes": [
+        "Heatmap"
+      ]
+    },
+    "upsetAnnotationPanelsRatio": {
+      "type": [
+        "number",
+        "boolean",
+        "string"
+      ],
+      "description": "Total height ratio given to the whole top stack (the Size bar plus every upsetAnnotationPanels entry), split evenly across however many bands are in it. \"auto\" (default) reuses upsetMatrixPlotBarRatio as that total, so a chart with no annotation panels (just the Size bar) looks exactly as it did before; with panels, that same total is now shared across Size + each panel instead of going entirely to the Size bar. A number overrides the total instead of upsetMatrixPlotBarRatio, still divided by the band count",
+      "default": "auto",
+      "x-cx-presets": [
+        "auto"
+      ],
+      "x-cx-false-disables": true,
+      "x-cx-category": "UpSet Plots",
+      "x-cx-nl": "Set the upset annotation panels ratio to {_float_}",
+      "x-cx-graphtypes": [
+        "Heatmap"
+      ]
+    },
     "upsetLineSizeFactor": {
       "type": [
         "number",
@@ -34749,6 +35024,62 @@
         "Heatmap"
       ]
     },
+    "upsetMaxDegree": {
+      "type": [
+        "integer",
+        "boolean"
+      ],
+      "description": "Drop intersections of degree above this value (0 = no maximum)",
+      "default": 0,
+      "x-cx-false-disables": true,
+      "x-cx-category": "UpSet Plots",
+      "x-cx-nl": "Set the upset max degree to {_integer_}",
+      "x-cx-graphtypes": [
+        "Heatmap"
+      ]
+    },
+    "upsetMaxSize": {
+      "type": [
+        "integer",
+        "boolean"
+      ],
+      "description": "Drop intersections with more than this many elements (0 = no maximum)",
+      "default": 0,
+      "x-cx-false-disables": true,
+      "x-cx-category": "UpSet Plots",
+      "x-cx-nl": "Set the upset max size to {_integer_}",
+      "x-cx-graphtypes": [
+        "Heatmap"
+      ]
+    },
+    "upsetMinDegree": {
+      "type": [
+        "integer",
+        "boolean"
+      ],
+      "description": "Drop intersections of degree below this value",
+      "default": 0,
+      "x-cx-false-disables": true,
+      "x-cx-category": "UpSet Plots",
+      "x-cx-nl": "Set the upset min degree to {_integer_}",
+      "x-cx-graphtypes": [
+        "Heatmap"
+      ]
+    },
+    "upsetMinSize": {
+      "type": [
+        "integer",
+        "boolean"
+      ],
+      "description": "Drop intersections with fewer than this many elements",
+      "default": 0,
+      "x-cx-false-disables": true,
+      "x-cx-category": "UpSet Plots",
+      "x-cx-nl": "Set the upset min size to {_integer_}",
+      "x-cx-graphtypes": [
+        "Heatmap"
+      ]
+    },
     "upsetPointSizeFactor": {
       "type": [
         "number",
@@ -34759,6 +35090,23 @@
       "x-cx-false-disables": true,
       "x-cx-category": "UpSet Plots",
       "x-cx-nl": "Set the upset point size factor to {_float_}",
+      "x-cx-graphtypes": [
+        "Heatmap"
+      ]
+    },
+    "upsetQueries": {
+      "type": [
+        "array",
+        "boolean",
+        "string",
+        "number"
+      ],
+      "description": "Highlight sets or intersections: array of {set|intersect, color|fill, onlyComponents} (last match wins). set:name recolors that set's own Sets-bar row; intersect:[names] recolors the matching intersection column. onlyComponents (array, optional) restricts WHERE an intersect query paints: \"intersections_matrix\" (dots + connector line), \"Intersection size\" (the Size/top bar), and/or an upsetAnnotationPanels label to recolor only that panel's box/violin for the column. Omitted entirely means everywhere (matrix + Size bar + every panel)",
+      "default": [],
+      "x-cx-false-disables": true,
+      "x-cx-scalar-autowrap": true,
+      "x-cx-category": "UpSet Plots",
+      "x-cx-nl": "Set the upset queries to {_array_}",
       "x-cx-graphtypes": [
         "Heatmap"
       ]
@@ -34817,6 +35165,66 @@
       "x-cx-false-disables": true,
       "x-cx-category": "UpSet Plots",
       "x-cx-nl": "Color the upset shade {_color_}",
+      "x-cx-graphtypes": [
+        "Heatmap"
+      ]
+    },
+    "upsetSortIntersections": {
+      "type": [
+        "string",
+        "boolean"
+      ],
+      "description": "Sort order of the intersection columns",
+      "default": "descending",
+      "enum": [
+        "descending",
+        "ascending",
+        "none",
+        false
+      ],
+      "x-cx-false-disables": true,
+      "x-cx-category": "UpSet Plots",
+      "x-cx-nl": "Set the upset sort intersections to {_option_}",
+      "x-cx-graphtypes": [
+        "Heatmap"
+      ]
+    },
+    "upsetSortIntersectionsBy": {
+      "type": [
+        "string",
+        "boolean"
+      ],
+      "description": "Metric used to order the intersection columns",
+      "default": "cardinality",
+      "enum": [
+        "cardinality",
+        "degree",
+        "ratio",
+        false
+      ],
+      "x-cx-false-disables": true,
+      "x-cx-category": "UpSet Plots",
+      "x-cx-nl": "UpsetSortIntersections data by {_option_}",
+      "x-cx-graphtypes": [
+        "Heatmap"
+      ]
+    },
+    "upsetSortSets": {
+      "type": [
+        "string",
+        "boolean"
+      ],
+      "description": "Sort order of the sets by set size",
+      "default": "descending",
+      "enum": [
+        "descending",
+        "ascending",
+        "none",
+        false
+      ],
+      "x-cx-false-disables": true,
+      "x-cx-category": "UpSet Plots",
+      "x-cx-nl": "Set the upset sort sets to {_option_}",
       "x-cx-graphtypes": [
         "Heatmap"
       ]
