@@ -7,6 +7,8 @@ import math
 import os
 import sys
 
+import pytest
+
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "..", "src"))
 
 from cx_figure import resolve_data as rd   # noqa: E402
@@ -69,7 +71,7 @@ def test_km_rebuilt_from_table():
 
 def test_xlsx_and_zip_candidates():
     # candidates_from_bytes must split a workbook into one candidate per sheet.
-    import openpyxl
+    openpyxl = pytest.importorskip("openpyxl")  # optional 'figure' extra
     wb = openpyxl.Workbook()
     ws1 = wb.active; ws1.title = "DE"; ws1.append(["gene", "logFC", "padj"]); ws1.append(["A", 1.0, 0.01])
     ws2 = wb.create_sheet("meta"); ws2.append(["sample", "group"]); ws2.append(["S1", "ctrl"])
