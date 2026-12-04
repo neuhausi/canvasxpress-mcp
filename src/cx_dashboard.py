@@ -164,7 +164,7 @@ def _intro_html(title: str, description: str) -> str:
 
 
 # Pinned builds for the inline-widget fallback (bump with each engine / dashboards release).
-INLINE_ENGINE_VERSION = "75.7.0"
+INLINE_ENGINE_VERSION = "75.8.0"
 INLINE_DASHBOARDS_VERSION = "0.15.8"
 
 # Engine css/js for the inline widget: pinned jsdelivr by default, or CX_ENGINE_BASE
