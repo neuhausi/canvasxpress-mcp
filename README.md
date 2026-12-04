@@ -318,6 +318,7 @@ VirtualHost include directory. The `ProxyPass / !` line **must be last**.
 # /etc/apache2/conf.d/userdata/ssl/2_4/canvasxpress/canvasxpress.org/mcp-proxy.conf
 <Location /mcp>
     PassengerEnabled Off
+    ProxyPreserveHost On
     ProxyPass http://127.0.0.1:8100/mcp
     ProxyPassReverse http://127.0.0.1:8100/mcp
 </Location>
@@ -398,12 +399,23 @@ VirtualHost include directory. The `ProxyPass / !` line **must be last**.
 > `ProxyPass` must be inside the same `<Location>` block; top-level `ProxyPass`
 > directives are intercepted by Passenger before they can fire.
 
+> **Note:** `ProxyPreserveHost On` in the `/mcp` block is required. Without it Apache
+> forwards `Host: 127.0.0.1:8100` to the backend, so the trailing-slash normalization
+> redirect the MCP transport emits for `GET /mcp/` points at `http://127.0.0.1:8100/mcp`
+> — leaking the loopback address to the client, which then fails to follow it. Preserving
+> the public host makes that redirect resolve to `https://canvasxpress.org/mcp`. The
+> canonical `POST /mcp` works either way; only the `/mcp/` redirect is affected. Apply the
+> same directive to the authenticated `<Location /mcp-pub>` block in `mcp-pub-proxy.conf`
+> (→ `127.0.0.1:8101`), which has the identical behavior. The backend performs no Host-header
+> validation, so preserving the public host changes nothing else.
+
 To write the file in one shot on the production server (run as root):
 
 ```bash
 cat > /etc/apache2/conf.d/userdata/ssl/2_4/canvasxpress/canvasxpress.org/mcp-proxy.conf << 'EOF'
 <Location /mcp>
     PassengerEnabled Off
+    ProxyPreserveHost On
     ProxyPass http://127.0.0.1:8100/mcp
     ProxyPassReverse http://127.0.0.1:8100/mcp
 </Location>
