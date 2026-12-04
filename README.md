@@ -404,10 +404,17 @@ VirtualHost include directory. The `ProxyPass / !` line **must be last**.
 > redirect the MCP transport emits for `GET /mcp/` points at `http://127.0.0.1:8100/mcp`
 > — leaking the loopback address to the client, which then fails to follow it. Preserving
 > the public host makes that redirect resolve to `https://canvasxpress.org/mcp`. The
-> canonical `POST /mcp` works either way; only the `/mcp/` redirect is affected. Apply the
-> same directive to the authenticated `<Location /mcp-pub>` block in `mcp-pub-proxy.conf`
-> (→ `127.0.0.1:8101`), which has the identical behavior. The backend performs no Host-header
-> validation, so preserving the public host changes nothing else.
+> canonical `POST /mcp` works either way; only the `/mcp/` redirect is affected. The backend
+> performs no Host-header validation, so preserving the public host changes nothing else.
+
+> **Authenticated public endpoint.** The OAuth-protected `:8101` instance (for ChatGPT Apps
+> / Gemini Connected Apps) is served from its **own subdomain vhost**,
+> **`https://mcp.canvasxpress.org/mcp`**, via `mcp-oauth-proxy.conf` which proxies the whole
+> host (`<Location />` → `127.0.0.1:8101`). A no-token `POST` returns `401` with a proper
+> `WWW-Authenticate: Bearer` challenge and `resource_metadata` at
+> `https://mcp.canvasxpress.org/.well-known/oauth-protected-resource/mcp`. Register clients
+> against that URL. (The earlier `/mcp-pub` path on the main domain and its `mcp-pub-proxy.conf`
+> include are **superseded by this subdomain and no longer routed** — do not use or document them.)
 
 To write the file in one shot on the production server (run as root):
 
