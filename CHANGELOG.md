@@ -4,6 +4,19 @@ All notable changes to canvasxpress-mcp. Releases are tagged `vX.Y.Z`; pin a tag
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-04
+
+### Changed
+- **Every tool argument now carries a description in its input schema.** All 102 parameters across
+  27 tools gained `Annotated[..., Field(description=...)]`, so the per-argument docs (which lived
+  only in docstrings — FastMCP does not surface `Args:` into the schema) now reach the `inputSchema`
+  agents read when picking a tool and filling arguments.
+
+### Added
+- **Server icon in `server.json`.** Added an `icons` entry (`https://canvasxpress.org/favicon.png`,
+  64×64 PNG) per the 2025-12-11 server schema, so registries and clients can show a CanvasXpress icon
+  on the listing.
+
 ### Fixed
 - **`_client_ip()` now takes the last `X-Forwarded-For` hop, not the first.** Apache appends the real
   client, so the first hop is caller-supplied and spoofable; the per-IP limiter and call log trusted it.

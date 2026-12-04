@@ -13,7 +13,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "canvasxpress-mcp"
-version = "0.1.0"
+version = "0.2.0"
 description = "MCP server that turns plain-English requests into CanvasXpress chart configs"
 readme = "README.md"
 license = { file = "LICENSE" }

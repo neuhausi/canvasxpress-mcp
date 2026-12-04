@@ -25,7 +25,9 @@ import logging
 import sqlite3
 from pathlib import Path
 from difflib import SequenceMatcher
-from typing import Any, Optional
+from typing import Annotated, Any, Optional
+
+from pydantic import Field
 
 from dotenv import load_dotenv
 load_dotenv(Path(__file__).parent.parent / ".env")  # load .env before any os.environ.get calls
@@ -206,7 +208,7 @@ if (PUBLIC_PROFILE or _require_auth_flag) and not AUTH_TOKENS \
         "CX_GOOGLE_CLIENT_ID). Refusing to start open (fail-closed)."
     )
 AUTH_EXEMPT_PATHS: tuple = tuple(
-    p.strip() for p in os.environ.get("CX_AUTH_EXEMPT_PATHS", "/health").split(",") if p.strip()
+    p.strip() for p in os.environ.get("CX_AUTH_EXEMPT_PATHS", "/health,/tools").split(",") if p.strip()
 )
 try:
     RATE_LIMIT_PER_MIN: int = int(os.environ.get("CX_RATE_LIMIT_PER_MIN", "0"))
@@ -1957,7 +1959,10 @@ def audit_calls_resource(limit: str = "50") -> str:
                 "vocabulary. Returns schema_errors (hard, structural) and param_warnings (soft, "
                 "value-level) so a spec can be fixed before rendering."
 )
-def validate_canvasxpress_config(data: dict, config: dict) -> dict:
+def validate_canvasxpress_config(
+    data: Annotated[dict, Field(description="The CanvasXpress data object to validate, e.g. {\"y\": {\"vars\": [...], \"smps\": [...], \"data\": [[...]]}}.")],
+    config: Annotated[dict, Field(description="The CanvasXpress config object to lint, e.g. {\"graphType\": \"Heatmap\", \"colorScheme\": \"RdBu\"}.")],
+) -> dict:
     return cx_validate.lint_figure({"data": data, "config": config})
 
 
@@ -1967,8 +1972,12 @@ def validate_canvasxpress_config(data: dict, config: dict) -> dict:
                 "engine in headless Chromium, so an agent can see the chart it generated without "
                 "a browser. Requires Playwright on the server."
 )
-def render_canvasxpress_config(data: dict, config: dict,
-                               width: int = 800, height: int = 600) -> dict:
+def render_canvasxpress_config(
+    data: Annotated[dict, Field(description="The CanvasXpress data object to render.")],
+    config: Annotated[dict, Field(description="The CanvasXpress config object describing the chart to render.")],
+    width: Annotated[int, Field(description="Output PNG width in pixels (default 800).")] = 800,
+    height: Annotated[int, Field(description="Output PNG height in pixels (default 600).")] = 600,
+) -> dict:
     try:
         b64 = cx_render.render_png_b64(data, config, width=width, height=height)
         return {"success": True, "mimeType": "image/png", "base64": b64}
@@ -1985,7 +1994,9 @@ def render_canvasxpress_config(data: dict, config: dict,
                 "axis titles and barmode. Returns {graphType, data, config, unsupported} — any key "
                 "not translated is listed in `unsupported`, never silently dropped."
 )
-def convert_plotly_to_canvasxpress(figure_json: dict) -> dict:
+def convert_plotly_to_canvasxpress(
+    figure_json: Annotated[dict, Field(description="A Plotly figure as its {\"data\": [...], \"layout\": {...}} JSON object.")],
+) -> dict:
     return cx_migrate.plotly_to_canvasxpress(figure_json)
 
 
@@ -1999,7 +2010,9 @@ def convert_plotly_to_canvasxpress(figure_json: dict) -> dict:
                 "{graphType, data, config, unsupported} — any key not translated is listed in "
                 "`unsupported`, never silently dropped."
 )
-def convert_highcharts_to_canvasxpress(options: dict) -> dict:
+def convert_highcharts_to_canvasxpress(
+    options: Annotated[dict, Field(description="A Highcharts `options` object (chart, series, xAxis/yAxis, title, etc.).")],
+) -> dict:
     return cx_migrate.highcharts_to_canvasxpress(options)
 
 
@@ -2333,7 +2346,13 @@ _UPLOAD_PARTS: dict = {}                    # upload_id -> (expires_at, name, pa
         "suggest_canvasxpress_dashboard with that url."
     ),
 )
-def upload_canvasxpress_file(name: str, text: str, part: int = 0, parts: int = 1, upload_id: str | None = None) -> dict:
+def upload_canvasxpress_file(
+    name: Annotated[str, Field(description="The file's name, used for the dashboard title (e.g. \"orders.csv\").")],
+    text: Annotated[str, Field(description="This piece of the file's raw text content.")],
+    part: Annotated[int, Field(description="Index of this piece, starting from 0.")] = 0,
+    parts: Annotated[int, Field(description="Total number of pieces the file is split into.")] = 1,
+    upload_id: Annotated[str | None, Field(description="The id returned by the first piece; omit on the first piece.")] = None,
+) -> dict:
     """
     Args:
         name: The file's name (for the dashboard title).
@@ -3164,12 +3183,12 @@ def _detect_unimplemented_graph(description: str) -> str | None:
     meta=_META_FOR_CHART,
 )
 def generate_canvasxpress_config(
-    description: str,
-    headers: list[str] | None = None,
-    data: list[list] | None = None,
-    column_types: dict[str, str] | None = None,
-    semantic_types: dict[str, str] | None = None,
-    temperature: float = 0.0,
+    description: Annotated[str, Field(description="Plain English chart description (e.g. 'clustered heatmap with RdBu colors'). For Map charts, mention the geographic scope, e.g. 'world map', 'US states'.")],
+    headers: Annotated[list[str] | None, Field(description="Optional column names from your dataset, e.g. [\"Gene\",\"Sample1\",\"Treatment\"]. For Map charts the first column is the geographic ID column (ISO-3 country or 2-letter state codes).")] = None,
+    data: Annotated[list[list] | None, Field(description="Optional CSV-style array of arrays. Without headers the first row is the header row; with headers every row is a data row.")] = None,
+    column_types: Annotated[dict[str, str] | None, Field(description="Optional map of column name to type: one of 'string', 'numeric', 'factor', 'date'. Guides axis assignment and grouping.")] = None,
+    semantic_types: Annotated[dict[str, str] | None, Field(description="Optional map of column name to a semantic type (e.g. 'PercentageChange', 'Rank', 'Percentage', 'Date', 'Count') that drives palette/baseline/scale defaults. Omit to auto-infer.")] = None,
+    temperature: Annotated[float, Field(description="LLM sampling temperature 0.0-1.0 (default 0.0 = deterministic).")] = 0.0,
 ) -> dict:
     """
     Args:
@@ -3624,7 +3643,11 @@ def _figure_caller() -> str:
         "{data, config, provenance} (and dashboard_spec when want_dashboard), or {error}."
     ),
 )
-def reconstruct_figure_from_url(url: str, figure: int | str, want_dashboard: bool = False) -> dict:
+def reconstruct_figure_from_url(
+    url: Annotated[str, Field(description="URL of the open-access article page containing the figure to reconstruct.")],
+    figure: Annotated[int | str, Field(description="Which figure to reconstruct: a figure number (e.g. 2) or label (e.g. \"Figure 2\").")],
+    want_dashboard: Annotated[bool, Field(description="When True, also return a dashboard_spec built around the reconstructed figure.")] = False,
+) -> dict:
     """Reconstruct figure `figure` at `url`. Never returns raw fetched bytes."""
     try:
         from cx_figure import orchestrate
@@ -3820,8 +3843,12 @@ async def rest_figure_reconstruct(request: Request) -> Response:
         "(and dashboard_spec when want_dashboard), or {declined, provenance} / {error}."
     ),
 )
-def reconstruct_figure_from_image(image_base64: str, media_type: str = "image/png",
-                                  caption: str | None = None, want_dashboard: bool = False) -> dict:
+def reconstruct_figure_from_image(
+    image_base64: Annotated[str, Field(description="The chart image, base64-encoded.")],
+    media_type: Annotated[str, Field(description="MIME type of the image: 'image/png' or 'image/jpeg' (default 'image/png').")] = "image/png",
+    caption: Annotated[str | None, Field(description="Optional caption or context for the figure to aid reconstruction.")] = None,
+    want_dashboard: Annotated[bool, Field(description="When True, also return a dashboard_spec built around the reconstructed figure.")] = False,
+) -> dict:
     """Reconstruct a chart from an inline image (MCP clients). Never returns raw image bytes."""
     import base64
     try:
@@ -3849,12 +3876,12 @@ def reconstruct_figure_from_image(image_base64: str, media_type: str = "image/pn
     meta=_META_FOR_CHART,
 )
 def modify_canvasxpress_config(
-    config: dict,
-    instruction: str,
-    headers: list[str] | None = None,
-    data: list[list] | None = None,
-    column_types: dict[str, str] | None = None,
-    temperature: float = 0.0,
+    config: Annotated[dict, Field(description="The existing CanvasXpress config to modify; preserved except for the requested changes.")],
+    instruction: Annotated[str, Field(description="Plain English description of the change to apply, e.g. 'change colorScheme to Tableau', 'remove the legend'.")],
+    headers: Annotated[list[str] | None, Field(description="Optional column names, used to validate any new column references the instruction introduces.")] = None,
+    data: Annotated[list[list] | None, Field(description="Optional CSV-style data array (first row = headers); overrides headers for validation.")] = None,
+    column_types: Annotated[dict[str, str] | None, Field(description="Optional map of column name to type: 'string', 'numeric', 'factor' or 'date'.")] = None,
+    temperature: Annotated[float, Field(description="LLM sampling temperature 0.0-1.0 (default 0.0 = deterministic).")] = 0.0,
 ) -> dict:
     """
     Args:
@@ -3991,11 +4018,11 @@ def modify_canvasxpress_config(
     meta=_META_FOR_CHART,
 )
 def generate_km_config(
-    description: str | None = None,
-    headers:     list[str] | None = None,
-    data:        list[list] | None = None,
-    config:      dict | None = None,
-    temperature: float = 0.0,
+    description: Annotated[str | None, Field(description="Plain English description of the Kaplan-Meier plot, e.g. 'Overall survival by treatment arm with 95% CI'.")] = None,
+    headers:     Annotated[list[str] | None, Field(description="Column names from your dataset, e.g. [\"PatientID\",\"OS_Time\",\"OS_Status\",\"Treatment\"].")] = None,
+    data:        Annotated[list[list] | None, Field(description="Full data array with the first row as column headers; headers are extracted automatically when provided.")] = None,
+    config:      Annotated[dict | None, Field(description="An existing KM config to validate, fix and/or enrich.")] = None,
+    temperature: Annotated[float, Field(description="LLM sampling temperature 0.0-1.0 (default 0.0 = deterministic).")] = 0.0,
 ) -> dict:
     """
     Args:
@@ -4064,9 +4091,9 @@ def generate_km_config(
     )
 )
 def query_canvasxpress_params(
-    graph_type: str | None = None,
-    param_name: str | None = None,
-    refresh: bool = False,
+    graph_type: Annotated[str | None, Field(description="A CanvasXpress chart type (e.g. \"Heatmap\", \"Scatter2D\", \"Violin\"); returns all parameters that apply to it.")] = None,
+    param_name: Annotated[str | None, Field(description="A parameter name (e.g. \"colorScheme\", \"areaType\"); returns its full definition, valid values and applicable graph types.")] = None,
+    refresh: Annotated[bool, Field(description="When True, re-fetch SCHEMA.md from GitHub even if the cache is fresh.")] = False,
 ) -> dict:
     """
     Args:
@@ -4102,7 +4129,9 @@ def query_canvasxpress_params(
         "Examples: graph_type='Bar', 'Scatter2D', 'Heatmap', 'KaplanMeier', 'BarLine'."
     )
 )
-def get_axes_info(graph_type: str) -> dict:
+def get_axes_info(
+    graph_type: Annotated[str, Field(description="A CanvasXpress chart type, e.g. 'Bar', 'Scatter2D', 'Heatmap', 'KaplanMeier', 'BarLine'.")],
+) -> dict:
     """
     Args:
         graph_type: CanvasXpress graph type string, e.g. "Bar", "Scatter2D", "Heatmap".
@@ -4193,9 +4222,9 @@ def get_axes_info(graph_type: str) -> dict:
     )
 )
 def annotate_semantic_types(
-    headers: list[str],
-    data: list[list] | None = None,
-    column_types: dict[str, str] | None = None,
+    headers: Annotated[list[str], Field(description="Column names to annotate, e.g. [\"gene\",\"pct_change\",\"rank\"].")],
+    data: Annotated[list[list] | None, Field(description="Optional row-oriented 2-D array (a header row is tolerated) enabling value-based inference.")] = None,
+    column_types: Annotated[dict[str, str] | None, Field(description="Optional coarse types per column: 'string', 'numeric', 'factor' or 'date'.")] = None,
 ) -> dict:
     """
     Args:
@@ -4255,12 +4284,12 @@ def annotate_semantic_types(
     )
 )
 def select_canvasxpress_chart(
-    intent: str,
-    column_types: dict[str, str],
-    n_samples: Optional[int] = None,
-    category_cardinalities: Optional[dict[str, int]] = None,
-    max_level_fractions: Optional[dict[str, float]] = None,
-    llm_first: bool = False,
+    intent: Annotated[str, Field(description="Plain-English description of what you want to show, e.g. 'AE counts by SOC across 3 treatment arms'.")],
+    column_types: Annotated[dict[str, str], Field(description="Map of column name to type: 'numeric', 'factor', 'string', 'date', 'integer' or 'binary'.")],
+    n_samples: Annotated[Optional[int], Field(description="Optional total row count; used to prefer Dotplot over Boxplot for small cohorts (n<30) and warn about overplotting (n>5000).")] = None,
+    category_cardinalities: Annotated[Optional[dict[str, int]], Field(description="Optional map of column name to its distinct-value count; a count over 50% of n_samples marks the column as a row label, unfit for grouping.")] = None,
+    max_level_fractions: Annotated[Optional[dict[str, float]], Field(description="Optional map of column name to the fraction of rows in its largest level; a value over 0.9 marks a near-constant column, unfit for grouping.")] = None,
+    llm_first: Annotated[bool, Field(description="When True, the LLM freely chooses the best chart type before the deterministic scorer runs (default False = deterministic only).")] = False,
 ) -> dict:
     """
     Args:
@@ -4519,7 +4548,9 @@ def list_chart_types() -> dict:
     annotations={"title": "Explain Config Property", "readOnlyHint": True, "destructiveHint": False, "openWorldHint": False},
     description="Get an explanation of any CanvasXpress configuration property.",
 )
-def explain_config_property(property: str) -> str:
+def explain_config_property(
+    property: Annotated[str, Field(description="The CanvasXpress config property name to explain, e.g. 'colorScheme', 'graphOrientation'.")],
+) -> str:
     """
     Args:
         property: The config property name to explain.
@@ -4605,7 +4636,9 @@ def explain_config_property(property: str) -> str:
         "Use this when a user asks how to use CanvasXpress in R or wants R code examples."
     )
 )
-def explain_canvasxpress_r(topic: str | None = None) -> dict:
+def explain_canvasxpress_r(
+    topic: Annotated[str | None, Field(description="Optional topic filter: 'installation', 'basic', 'shiny', 'rmarkdown', 'data' or 'config'. Omit for the full guide.")] = None,
+) -> dict:
     """
     Args:
         topic: Optional topic filter. One of: 'installation', 'basic', 'shiny',
@@ -4795,7 +4828,9 @@ def explain_canvasxpress_r(topic: str | None = None) -> dict:
         "translation works. Use this when a user asks about ggplot2 + CanvasXpress."
     )
 )
-def explain_canvasxpress_ggplot(topic: str | None = None) -> dict:
+def explain_canvasxpress_ggplot(
+    topic: Annotated[str | None, Field(description="Optional topic filter for the ggplot2-to-CanvasXpress guide; omit to get the full guide and the list of available topics.")] = None,
+) -> dict:
     """
     Args:
         topic: Optional topic filter. One of: 'overview', 'installation', 'geoms', 'example'.
@@ -4929,11 +4964,11 @@ def explain_canvasxpress_ggplot(topic: str | None = None) -> dict:
     meta=_META_FOR_DASHBOARD,
 )
 def compose_canvasxpress_dashboard(
-    title: str,
-    panels: list,
-    description: str | None = None,
-    columns: int = 2,
-    theme: str | None = None,
+    title: Annotated[str, Field(description="Dashboard title; also derives the spec id.")],
+    panels: Annotated[list, Field(description="List of {data, config, title?, width?} panel objects. data/config are a CanvasXpress data object and config; width is grid columns (1-12).")],
+    description: Annotated[str | None, Field(description="Optional intro text shown as a full-width text panel.")] = None,
+    columns: Annotated[int, Field(description="Chart panels per row, 1-4 (default 2).")] = 2,
+    theme: Annotated[str | None, Field(description="Optional theme: 'light', 'dark' or 'auto'.")] = None,
 ) -> dict:
     """
     Args:
@@ -4990,18 +5025,18 @@ def compose_canvasxpress_dashboard(
     meta=_META_FOR_DASHBOARD,
 )
 def suggest_canvasxpress_dashboard(
-    data: dict | list | None = None,
-    title: str | None = None,
-    theme: str | None = None,
-    thresholds: list | None = None,
-    dataset: str | None = None,
-    force: bool = False,
-    total_rows: int | None = None,
-    tables: list | None = None,
-    file_id: str | None = None,
-    csv: str | None = None,
-    url: str | None = None,
-    urls: list | None = None,
+    data: Annotated[dict | list | None, Field(description="The table, when not using a bundled dataset or a link: a CanvasXpress data object, a list of lists (first list = column names), {\"headers\":[...],\"rows\":[[...]]}, or a list of row objects.")] = None,
+    title: Annotated[str | None, Field(description="Optional dashboard title (default: the template's name).")] = None,
+    theme: Annotated[str | None, Field(description="Optional theme: 'light', 'dark' or 'auto'.")] = None,
+    thresholds: Annotated[list | None, Field(description="Optional failure conditions for the insights strip, e.g. [{\"field\":\"q30\",\"op\":\"lt\",\"value\":85,\"label\":\"...\"}] (op: lt/le/gt/ge). Only what you declare is checked.")] = None,
+    dataset: Annotated[str | None, Field(description="A bundled sample dataset instead of data: 'penguins', 'iris' or 'mtcars' (case-insensitive). Exactly one of data or dataset is required.")] = None,
+    force: Annotated[bool, Field(description="Use only after ~5 failed attempts: skips the templates and builds a filter panel plus simple bar charts.")] = False,
+    total_rows: Annotated[int | None, Field(description="Optional row count of the full table; a call sending fewer rows than this is refused, since a dashboard must use all the data.")] = None,
+    tables: Annotated[list | None, Field(description="Several RELATED files (2-6) instead of data, e.g. [{\"name\":\"orders\",\"data\":[[headers],[row]...]}, ...]; joined on a shared column into one dashboard.")] = None,
+    file_id: Annotated[str | None, Field(description="The id returned by uploading the file from your shell (curl --data-binary @FILE to the server's /mcp/upload). Use when there is no link but you can run a command.")] = None,
+    csv: Annotated[str | None, Field(description="Raw text of a small table (under 300 rows) already in the chat, pasted exactly as-is.")] = None,
+    url: Annotated[str | None, Field(description="FASTEST: an http(s) link to the CSV/TSV file; the server fetches it (GitHub/Dropbox/Google Drive/Sheets share links accepted). Use whenever a link exists.")] = None,
+    urls: Annotated[list | None, Field(description="Several links (2-6) to RELATED files, fetched like url and joined like tables.")] = None,
 ) -> dict:
     """
     Args:
@@ -5137,7 +5172,10 @@ def _hold_dashboard_result(result: dict) -> dict:
         "returned. The dashboard view calls this itself to draw the dashboard; a model never needs to."
     ),
 )
-def get_canvasxpress_dashboard_result(result_id: str, part: int = 0) -> dict:
+def get_canvasxpress_dashboard_result(
+    result_id: Annotated[str, Field(description="The id returned in a suggest_canvasxpress_dashboard result.")],
+    part: Annotated[int, Field(description="Which piece to fetch (0-based); the result states how many parts there are.")] = 0,
+) -> dict:
     """
     Args:
         result_id: The id in a suggest_canvasxpress_dashboard result.
@@ -5172,7 +5210,9 @@ def get_canvasxpress_dashboard_result(result_id: str, part: int = 0) -> dict:
         "hand-editing a spec from compose_canvasxpress_dashboard."
     )
 )
-def validate_dashboard_spec(spec: dict) -> dict:
+def validate_dashboard_spec(
+    spec: Annotated[dict, Field(description="A dashboard spec to validate against the dashboard schema.")],
+) -> dict:
     """
     Args:
         spec: The dashboard spec object to validate.
@@ -5199,7 +5239,10 @@ def validate_dashboard_spec(spec: dict) -> dict:
         "server rejects it."
     )
 )
-def publish_canvasxpress_dashboard(spec: dict, visibility: str = "private") -> dict:
+def publish_canvasxpress_dashboard(
+    spec: Annotated[dict, Field(description="A composed dashboard spec (must have a non-empty 'id'), from compose_ or suggest_canvasxpress_dashboard.")],
+    visibility: Annotated[str, Field(description="'private' (default, no public link), 'auth' (any signed-in viewer) or 'public' (anyone with the link); non-private mints a share link.")] = "private",
+) -> dict:
     """
     Args:
         spec: A composed dashboard spec (must have a non-empty 'id').
@@ -5226,7 +5269,9 @@ def publish_canvasxpress_dashboard(spec: dict, visibility: str = "private") -> d
         "'workflow'."
     )
 )
-def explain_canvasxpress_dashboards(topic: str | None = None) -> dict:
+def explain_canvasxpress_dashboards(
+    topic: Annotated[str | None, Field(description="Optional topic filter for the CanvasXpress dashboards guide; omit to get the full guide and the list of available topics.")] = None,
+) -> dict:
     """
     Args:
         topic: Optional topic filter: 'overview', 'install', 'spec', 'linking',
@@ -5467,7 +5512,9 @@ def _build_minimal_config(
     annotations={"title": "Get Minimal Parameters", "readOnlyHint": True, "destructiveHint": False, "openWorldHint": False},
     description="Get the minimal required parameters for a specific CanvasXpress graph type.",
 )
-def get_minimal_parameters(graph_type: str) -> dict:
+def get_minimal_parameters(
+    graph_type: Annotated[str, Field(description="A CanvasXpress chart type (e.g. 'Scatter2D', 'Heatmap', 'Bar'); returns the minimal config parameters needed to render it.")],
+) -> dict:
     """
     Args:
         graph_type: The CanvasXpress graph type (e.g. 'Scatter2D', 'Heatmap').
@@ -5605,17 +5652,17 @@ def _geocode_location(place: str) -> tuple[float, float] | None:
     meta=_META_FOR_CHART,
 )
 def create_map_config(
-    map_id: str,
-    data: list[list] | None = None,
-    title: str | None = None,
-    color_scheme: str | None = None,
-    markers: list[dict] | None = None,
-    color_by: str | None = None,
-    size_by: str | None = None,
-    decorations: dict | None = None,
-    topo_json: str | None = None,
-    legend_order: dict | None = None,
-    projection: str | None = None,
+    map_id: Annotated[str, Field(description="Map identifier: 'World', 'WorldContinents', a continent, 'USAStates', 'USACounties', a 3-letter country code ('USA','CAN'), a 2-letter US state code ('CA','NY'), or the full name of a country or US state.")],
+    data: Annotated[list[list] | None, Field(description="Optional CSV-style array (first row = headers). First column holds geographic ID codes matching the map (ISO-3, 2-letter state, FIPS, or feature-property values); remaining columns are numeric values to visualize.")] = None,
+    title: Annotated[str | None, Field(description="Optional chart title.")] = None,
+    color_scheme: Annotated[str | None, Field(description="Optional color palette name, e.g. 'Blues', 'RdBu', 'YlOrRd', 'Greens', 'Tableau'.")] = None,
+    markers: Annotated[list[dict] | None, Field(description="Optional location pins. Each marker needs 'lat'+'lng' (or 'zip', or 'location'); optional 'label', 'color', 'shape' (teardrop/circle/star/square), 'size' (1-10).")] = None,
+    color_by: Annotated[str | None, Field(description="Optional column name whose values color the map regions/symbols.")] = None,
+    size_by: Annotated[str | None, Field(description="Optional column name whose numeric values scale each map symbol (for pie or point maps).")] = None,
+    decorations: Annotated[dict | None, Field(description="Optional decoration overlays. Supports 'pie': {smps:[columns], colors?:[...], size?:float} to overlay pie charts on each region.")] = None,
+    topo_json: Annotated[str | None, Field(description="Optional URL to a custom topoJSON file for custom maps.")] = None,
+    legend_order: Annotated[dict | None, Field(description="Optional map of column name to an ordered list of values controlling legend display order, e.g. {'Winner':['Republican','Democrat']}.")] = None,
+    projection: Annotated[str | None, Field(description="Optional projection: 'mercator' (default), 'albers' (equal-area conic) or 'orthographic' (globe view).")] = None,
 ) -> dict:
     """
     Args:
@@ -5943,20 +5990,20 @@ def _locus_column(headers: list[str], name: str | None, what: str) -> str | None
     meta=_META_FOR_CHART,
 )
 def create_locus_config(
-    data: list[list],
-    genes: list[dict] | None = None,
-    recomb: list[list] | None = None,
-    chrom: str | None = None,
-    pos: str | None = None,
-    p: str | None = None,
-    labs: str | None = None,
-    ld: str | None = None,
-    index_snp: str | None = None,
-    pcutoff: float = 5e-08,
-    highlight: list[str] | None = None,
-    unit: str = "auto",
-    frame: str = "L",
-    title: str | None = None,
+    data: Annotated[list[list], Field(description="CSV-style array (first row = headers), one row per SNP. Needs a position column and a p-value column; a chromosome column and an rsid column are used when present.")],
+    genes: Annotated[list[dict] | None, Field(description="Optional transcript models: [{gene, start, end, strand ('+'/'-'), biotype, exons:[[start,end],...]}]. Without exons the whole gene body is drawn as one box.")] = None,
+    recomb: Annotated[list[list] | None, Field(description="Optional recombination rate as [[pos, rate], ...] (an optional header row is dropped).")] = None,
+    chrom: Annotated[str | None, Field(description="Optional explicit name of the chromosome column; inferred when omitted.")] = None,
+    pos: Annotated[str | None, Field(description="Optional explicit name of the position column; inferred when omitted.")] = None,
+    p: Annotated[str | None, Field(description="Optional explicit name of the p-value column; inferred when omitted.")] = None,
+    labs: Annotated[str | None, Field(description="Optional explicit name of the SNP-label (rsid) column; inferred when omitted.")] = None,
+    ld: Annotated[str | None, Field(description="Optional explicit name of the LD (r2) column; inferred when omitted.")] = None,
+    index_snp: Annotated[str | None, Field(description="Optional id of the lead SNP; defaults to the smallest p-value.")] = None,
+    pcutoff: Annotated[float, Field(description="Genome-wide significance threshold (default 5e-8).")] = 5e-08,
+    highlight: Annotated[list[str] | None, Field(description="Optional gene names drawn in the highlight colour and given the first rows.")] = None,
+    unit: Annotated[str, Field(description="Tick unit for the genomic axis: 'auto' (default), 'Mb', 'kb' or 'bp'.")] = "auto",
+    frame: Annotated[str, Field(description="Axis lines: 'L' (default), 'box' or 'none'.")] = "L",
+    title: Annotated[str | None, Field(description="Optional chart title.")] = None,
 ) -> dict:
     """
     Args:
@@ -6706,515 +6753,742 @@ _UI_HTML = r"""<!DOCTYPE html>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>CanvasXpress MCP — Web UI</title>
+<link rel="icon" href="/favicon.png" type="image/png">
 <link rel="icon" href="/favicon.ico" type="image/png">
 <link rel="stylesheet" href="https://canvasxpress.org/dist/canvasXpress.css" type="text/css"/>
 <script type="text/javascript" src="https://canvasxpress.org/dist/canvasXpress.min.js"></script>
 <style>
-  *{box-sizing:border-box}
-  body{font-family:system-ui,sans-serif;max-width:1100px;margin:40px auto;padding:0 20px;background:#f5f5f5;color:#222}
-  h1{font-size:1.4rem;margin-bottom:4px}
-  h1 span{color:#c0392b}
-  .subtitle{color:#666;font-size:.85rem;margin-bottom:16px}
-  label{display:block;font-weight:600;font-size:.85rem;margin-top:14px;margin-bottom:3px}
-  label span{font-weight:400;color:#888}
-  input[type=text],textarea,select{width:100%;padding:7px 10px;border:1px solid #ccc;border-radius:5px;font-size:.9rem;font-family:inherit;background:#fff}
-  textarea{resize:vertical;min-height:80px}
-  .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-  .actions{margin-top:18px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-  button{padding:8px 18px;border:none;border-radius:5px;cursor:pointer;font-size:.9rem;font-weight:600}
-  .btn-primary{background:#c0392b;color:#fff}
-  .btn-secondary{background:#555;color:#fff}
-  #url-box{flex:1;min-width:200px;font-size:.75rem;color:#555;background:#fff;border:1px solid #ccc;border-radius:5px;padding:7px 10px;word-break:break-all;cursor:text;white-space:pre-wrap}
-  #result{margin-top:24px;background:#fff;border:1px solid #ddd;border-radius:6px;padding:16px;display:none}
-  #result h3{margin:0 0 10px;font-size:.95rem}
-  pre{margin:0;font-size:.82rem;overflow:auto;max-height:500px;background:#f8f8f8;padding:10px;border-radius:4px}
-  .badge{display:inline-block;padding:2px 8px;border-radius:10px;font-size:.75rem;font-weight:700;margin-left:6px}
-  .valid{background:#d4edda;color:#155724}
-  .invalid{background:#f8d7da;color:#721c24}
-  .warn{background:#fff3cd;color:#856404}
-  .meta{font-size:.8rem;color:#666;margin-bottom:8px}
-  .tab-bar{display:flex;gap:2px;margin-bottom:0;flex-wrap:nowrap;overflow-x:auto;border-bottom:1px solid #ccc;-webkit-overflow-scrolling:touch}
-  .tab{padding:7px 13px;border-radius:5px 5px 0 0;border:1px solid #ccc;border-bottom:none;cursor:pointer;font-weight:600;font-size:.8rem;background:#eee;margin-bottom:-1px;white-space:nowrap}
-  .tab.active{background:#fff;border-bottom:1px solid #fff}
-  .panel{display:none}
-  .panel.active{display:block}
-  .card{background:#fff;border:1px solid #ddd;border-top:none;border-radius:0 0 6px 6px;padding:16px}
-  .hint{font-size:.78rem;color:#888;margin-top:3px}
-  .section-label{font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:#999;margin-top:18px;margin-bottom:4px;border-bottom:1px solid #eee;padding-bottom:3px}
-  #preview{margin-top:24px;margin-bottom:20px;height:auto;background:#fff;border:1px solid #ddd;border-radius:6px;padding:16px;display:none}
-  #preview h3{margin:0 0 10px;font-size:.95rem;display:flex;align-items:center;gap:10px}
-  #preview h3 span.preview-hint{font-size:.78rem;font-weight:400;color:#888}
-  #cx-preview-wrap{width:100%;position:relative;min-height:60px}
+  #cx-playground *{box-sizing:border-box}
+  #cx-playground{font-family:system-ui,sans-serif;max-width:none;margin:0;padding:0;color:#222;--cx-nav:57px}
+  #cx-playground #cx-shell{display:grid;grid-template-columns:200px 300px minmax(0,1fr);height:calc(100vh - var(--cx-nav));overflow:hidden}
+  #cx-playground #cx-appnav{height:100%;overflow:auto;border-right:1px solid #ddd;background:#fff;padding:14px 10px;display:flex;flex-direction:column;gap:4px}
+  [data-bs-theme="dark"] #cx-playground #cx-appnav{background:#1c1f25;border-right-color:#3a3f48}
+  #cx-playground .cx-navitem{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:9px;color:#555;text-decoration:none;font-weight:600;font-size:.92rem}
+  #cx-playground .cx-navitem:hover{background:rgba(var(--site-accent-rgb,192,57,43),.07);color:var(--site-accent,#c0392b)}
+  #cx-playground .cx-navitem.active{background:var(--site-accent,#c0392b);color:#fff}
+  #cx-playground .cx-navitem .ic{font-size:1.1rem;width:20px;text-align:center}
+  [data-bs-theme="dark"] #cx-playground .cx-navitem{color:#aab4c5}
+  /* Left sidebar: flush to the top-left, full height, like the dashboards app nav. */
+  #cx-playground #cx-rail{width:300px;height:100%;overflow:auto;border:0;border-right:1px solid #ddd;border-radius:0;background:#fff;padding:12px}
+  [data-bs-theme="dark"] #cx-playground #cx-rail{background:#1c1f25;border-right-color:#3a3f48}
+  #cx-playground #cx-main{min-width:0;padding:16px 22px;height:100%;display:flex;flex-direction:column;overflow:hidden}
+  body{margin:0;background:#f5f5f5}
+  [data-bs-theme="dark"] body{background:#15171c}
+  [data-bs-theme="dark"] #cx-playground{color:#e6e6e6}
+  #cx-playground h1{font-size:1.5rem;margin:0 0 4px}
+  #cx-playground h1 span{color:var(--site-accent,#c0392b)}
+  #cx-playground .subtitle{color:#777;font-size:.88rem;margin-bottom:18px}
+  [data-bs-theme="dark"] #cx-playground .subtitle{color:#9aa0aa}
+  #cx-playground label{display:block;font-weight:600;font-size:.85rem;margin-top:14px;margin-bottom:3px}
+  #cx-playground .req{color:var(--site-accent,#c0392b);margin-left:3px}
+  #cx-playground input[type=text],#cx-playground input[type=number],#cx-playground textarea,#cx-playground select{width:100%;padding:7px 10px;border:1px solid #ccc;border-radius:5px;font-size:.9rem;font-family:inherit;background:#fff;color:#222}
+  [data-bs-theme="dark"] #cx-playground input,[data-bs-theme="dark"] #cx-playground textarea,[data-bs-theme="dark"] #cx-playground select{background:#23262d;border-color:#3a3f48;color:#e6e6e6}
+  #cx-playground textarea{resize:vertical;min-height:72px;font-family:ui-monospace,Menlo,monospace;font-size:.82rem}
+  #cx-playground .help{font-size:.78rem;color:#777;margin:3px 0 0;line-height:1.35}
+  [data-bs-theme="dark"] #cx-playground .help{color:#9aa0aa}
+  #cx-playground .help.missing{color:var(--site-accent,#c0392b);font-style:italic}
+  #cx-playground .actions{margin-top:18px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  #cx-playground button{padding:8px 16px;border:none;border-radius:5px;cursor:pointer;font-size:.88rem;font-weight:600}
+  #cx-playground .btn-primary{background:var(--site-accent,#c0392b);color:#fff}
+  #cx-playground .btn-secondary{background:#666;color:#fff}
+  #cx-playground .btn-ghost{background:transparent;border:1px solid #bbb;color:inherit;padding:4px 10px;font-size:.78rem}
+  #cx-playground .ex-title{font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:#999;margin:2px 0 2px}
+  #cx-playground .chips{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 4px}
+  #cx-playground .chip{padding:5px 11px;border-radius:14px;border:1px solid #ccc;background:#fff;cursor:pointer;font-size:.78rem;color:#444}
+  [data-bs-theme="dark"] #cx-playground .chip{background:#23262d;border-color:#3a3f48;color:#cfd3da}
+  #cx-playground .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  #cx-playground .seg{display:inline-flex;border:1px solid #ccc;border-radius:7px;overflow:hidden}
+  #cx-playground .seg button{background:#fff;border:none;border-right:1px solid #eee;padding:8px 16px;border-radius:0;color:#444}
+  [data-bs-theme="dark"] #cx-playground .seg{border-color:#3a3f48}
+  [data-bs-theme="dark"] #cx-playground .seg button{background:#23262d;color:#cfd3da;border-right-color:#3a3f48}
+  #cx-playground .seg button.active{background:var(--site-accent,#c0392b);color:#fff}
+  #cx-playground .layout{display:grid;grid-template-columns:var(--cx-params-w,460px) 10px minmax(0,1fr);gap:16px;margin-top:14px;flex:1;min-height:0}
+  @media(max-width:1100px){#cx-playground .layout{grid-template-columns:1fr} #cx-playground .resizer{display:none}}
+  @media(max-width:860px){
+    #cx-playground #cx-shell{grid-template-columns:1fr;height:auto;overflow:visible}
+    #cx-playground #cx-rail{width:auto;height:auto;border-right:0;border-bottom:1px solid #ddd}
+    #cx-playground #cx-main{height:auto;overflow:visible}
+    #cx-playground .layout{flex:none}
+    #cx-playground #cx-panel,#cx-playground .preview-card{height:auto;max-height:none}
+  }
+  /* Context toolbar (selected tool + description), like the dashboards helper bar. */
+  #cx-playground #cx-toolbar{flex-shrink:0;margin-top:0;padding:10px 14px;border:1px solid #ddd;border-radius:8px;background:#fff;display:flex;align-items:center;gap:14px}
+  [data-bs-theme="dark"] #cx-playground #cx-toolbar{background:#1c1f25;border-color:#3a3f48}
+  #cx-playground #cx-tb-title{font-weight:700;font-size:1rem}
+  #cx-playground .cx-gh{color:#666;display:inline-flex;align-items:center;flex-shrink:0}
+  #cx-playground .cx-gh:hover{color:var(--site-accent,#c0392b)}
+  #cx-playground .cx-gh svg{width:24px;height:24px;display:block;fill:currentColor}
+  #cx-playground .helper{font-size:.82rem;color:#666;margin-top:2px;line-height:1.4}
+  [data-bs-theme="dark"] #cx-playground .helper{color:#9aa0aa}
+  /* Drag handle to resize the parameters panel (dashboards resizable-panel pattern). */
+  #cx-playground .resizer{align-self:stretch;cursor:col-resize;display:flex;align-items:center;justify-content:center;height:100%}
+  #cx-playground .resizer span{width:4px;height:42px;border-radius:3px;background:#cfcfcf}
+  #cx-playground .resizer:hover span{background:var(--site-accent,#c0392b)}
+  [data-bs-theme="dark"] #cx-playground .resizer span{background:#3a3f48}
+  #cx-playground .sidebar{border:1px solid #ddd;border-radius:8px;padding:10px;background:#fff;max-height:620px;overflow:auto}
+  [data-bs-theme="dark"] #cx-playground .sidebar,[data-bs-theme="dark"] #cx-playground .card,[data-bs-theme="dark"] #cx-playground #cx-result,[data-bs-theme="dark"] #cx-playground #cx-preview{background:#1c1f25;border-color:#3a3f48}
+  #cx-playground .cat{font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:#999;margin:12px 0 4px}
+  #cx-playground .tool-row{display:flex;gap:10px;align-items:flex-start;padding:9px 11px;border:1px solid #e3e3e3;border-radius:7px;cursor:pointer;margin-bottom:7px;background:#fff;transition:border-color .12s,box-shadow .12s}
+  #cx-playground .t-ico{flex-shrink:0;width:22px;text-align:center;font-size:1.1rem;line-height:1.3}
+  #cx-playground .t-main{flex:1;min-width:0}
+  #cx-playground .tool-row:hover{border-color:var(--site-accent,#c0392b);box-shadow:0 1px 4px rgba(0,0,0,.06)}
+  [data-bs-theme="dark"] #cx-playground .tool-row{background:#23262d;border-color:#3a3f48}
+  [data-bs-theme="dark"] #cx-playground .tool-row:hover{border-color:#ef5350}
+  #cx-playground .tool-row.active{background:var(--site-accent,#c0392b);color:#fff;border-color:var(--site-accent,#c0392b)}
+  #cx-playground .tool-row .t-name{font-weight:600;font-size:.83rem}
+  #cx-playground .tool-row .t-desc{font-size:.72rem;color:#888;margin-top:1px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  #cx-playground .tool-row.active .t-desc{color:#ffd9d4}
+  #cx-playground .card{background:#fff;border:1px solid #ddd;border-radius:8px;padding:18px;min-height:120px}
+  /* Parameters panel: scrolls internally with the Run/Reset bar pinned to the
+     bottom — same flex-column + border-top pattern as the dashboards composer. */
+  #cx-playground #cx-panel{display:flex;flex-direction:column;padding:0;height:100%;min-height:0}
+  #cx-playground .panel-scroll{flex:1;min-height:0;overflow:auto;padding:18px 18px 10px}
+  #cx-playground .panel-actions{flex-shrink:0;border-top:1px solid #eee;padding:12px 18px;display:flex;align-items:center;gap:10px;background:#fff;border-radius:0 0 8px 8px}
+  [data-bs-theme="dark"] #cx-playground .panel-actions{background:#1c1f25;border-top-color:#3a3f48}
+  #cx-playground .card h2{font-size:1.1rem;margin:0 0 6px}
+  #cx-playground .tool-intro{font-size:.85rem;color:#555;line-height:1.45;margin:0 0 6px}
+  [data-bs-theme="dark"] #cx-playground .tool-intro{color:#b4bac4}
+  #cx-playground .search{margin-bottom:8px}
+  #cx-playground #cx-rightcol{display:flex;flex-direction:column;min-width:0;min-height:0;height:100%}
+  #cx-playground .preview-card{background:#fff;border:1px solid #ddd;border-radius:8px;flex:1;min-height:0;display:flex;flex-direction:column;overflow:auto}
+  #cx-playground .pv-head{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid #eee}
+  #cx-playground .pv-head .pv-title{font-weight:700;font-size:.95rem}
+  #cx-playground .pv-head .sp{flex:1}
+  #cx-playground .pv-body{flex:1;padding:16px;display:flex;align-items:center;justify-content:center;min-height:360px}
+  #cx-playground #cx-empty{text-align:center;color:#999;max-width:34ch}
+  #cx-playground #cx-empty .big{font-size:2.4rem;margin-bottom:8px}
+  #cx-playground #cx-empty h3{margin:0 0 4px;color:#777;font-size:1rem}
+  #cx-playground #cx-empty p{margin:0;font-size:.85rem}
+  #cx-playground #cx-foot{border-top:1px solid #eee;padding:10px 16px 16px;display:none}
+  #cx-playground details{margin-top:12px;border:1px solid #e3e3e3;border-radius:6px;padding:6px 10px}
+  [data-bs-theme="dark"] #cx-playground details{border-color:#3a3f48}
+  #cx-playground summary{cursor:pointer;font-weight:600;font-size:.82rem}
+  #cx-playground pre{margin:8px 0 0;font-size:.8rem;overflow:auto;max-height:420px;background:#f8f8f8;padding:10px;border-radius:5px;color:#222;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word}
+  [data-bs-theme="dark"] #cx-playground pre{background:#23262d;color:#d7dbe2}
+  #cx-playground .cx-j-key{color:var(--site-accent,#c0392b);font-weight:600}
+  #cx-playground .cx-j-str{color:#2e7d32}
+  #cx-playground .cx-j-num{color:#1565c0}
+  #cx-playground .cx-j-bool{color:#8e24aa}
+  #cx-playground .cx-j-null{color:#999}
+  [data-bs-theme="dark"] #cx-playground .cx-j-key{color:#ef7a6d}
+  [data-bs-theme="dark"] #cx-playground .cx-j-str{color:#7ee2a8}
+  [data-bs-theme="dark"] #cx-playground .cx-j-num{color:#6fb3ff}
+  [data-bs-theme="dark"] #cx-playground .cx-j-bool{color:#c89bf0}
+  #cx-playground .badge{display:inline-block;padding:2px 9px;border-radius:11px;font-size:.74rem;font-weight:700;margin-left:6px}
+  #cx-playground .valid{background:#d4edda;color:#155724}
+  #cx-playground .invalid{background:#f8d7da;color:#721c24}
+  #cx-playground .warn{background:#fff3cd;color:#856404}
+  #cx-playground #cx-share{flex:1;min-width:220px;font-size:.74rem;color:#555;background:#f3f3f3;border:1px solid #ccc;border-radius:5px;padding:7px 10px;word-break:break-all;white-space:pre-wrap}
+  [data-bs-theme="dark"] #cx-playground #cx-share{background:#23262d;border-color:#3a3f48;color:#aeb4bd}
+  #cx-playground #cx-preview-wrap{width:100%;position:relative}
+  #cx-playground .backlink{display:inline-block;font-size:.78rem;color:var(--site-accent,#c0392b);cursor:pointer;margin-bottom:8px}
+  #cx-playground .err{color:var(--site-accent,#c0392b);font-size:.85rem;font-weight:600}
+  /* Install / self-host overlay (opened from the "Run your own" link) */
+  #cx-playground #cx-install-overlay{position:fixed;inset:0;z-index:2000;display:none}
+  #cx-playground #cx-install-overlay.open{display:block}
+  #cx-playground #cx-install-backdrop{position:absolute;inset:0;background:rgba(0,0,0,.45)}
+  #cx-playground #cx-install-dialog{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:min(760px,92vw);max-height:88vh;overflow:auto;background:#fff;border-radius:10px;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+  [data-bs-theme="dark"] #cx-playground #cx-install-dialog{background:#1c1f25}
+  #cx-playground #cx-install-close{position:absolute;top:8px;right:14px;border:0;background:transparent;font-size:1.6rem;line-height:1;cursor:pointer;color:inherit;z-index:1}
 </style>
 </head>
 <body>
-<h1>CanvasXpress <span>MCP</span> — Web UI</h1>
-<p class="subtitle">Test all MCP server endpoints. Parameters are encoded in the URL — bookmark or share.</p>
-
-<div class="tab-bar">
-  <div class="tab active" data-tab="generate">Generate</div>
-  <div class="tab" data-tab="modify">Modify</div>
-  <div class="tab" data-tab="action">Action</div>
-  <div class="tab" data-tab="km">Kaplan-Meier</div>
-  <div class="tab" data-tab="params">Params</div>
-  <div class="tab" data-tab="axes">Axes</div>
-  <div class="tab" data-tab="select">Select Chart</div>
-  <div class="tab" data-tab="explain">Explain</div>
-  <div class="tab" data-tab="explain-r">Explain R</div>
-  <div class="tab" data-tab="explain-ggplot">Explain ggplot</div>
-  <div class="tab" data-tab="minimal-params">Minimal Params</div>
-  <div class="tab" data-tab="map">Map</div>
-</div>
-
-<!-- ── GENERATE ─────────────────────────────────────────────────────── -->
-<div class="panel card active" id="panel-generate">
-  <div class="section-label">Required</div>
-  <label>Description / Prompt
-    <input type="text" id="g-desc" placeholder="e.g. Clustered heatmap with RdBu colors and dendrograms on both axes">
-  </label>
-  <div class="section-label">Optional</div>
-  <div class="row">
-    <div><label>Headers <span>comma-separated</span><input type="text" id="g-headers" placeholder="Gene, Sample1, Sample2, Treatment"></label></div>
-    <div><label>Column types <span>Col=type,…</span><input type="text" id="g-types" placeholder="Gene=string,Sample1=numeric,Treatment=factor"></label></div>
+<div id="site-nav"></div>
+<div id="cx-playground">
+ <div id="cx-shell">
+  <!-- MCP section nav: Home + Web UI as the main panels (dashboards app-nav style). -->
+  <nav id="cx-appnav">
+    <a class="cx-navitem" href="/mcp.html"><span class="ic">&#x1F3E0;</span> Home</a>
+    <a class="cx-navitem active" href="/ui"><span class="ic">&#x1F9E9;</span> Web UI</a>
+  </nav>
+  <!-- Left sidebar: all tools, flush top-left (dashboards app-nav pattern). -->
+  <div id="cx-rail">
+    <div class="search"><input type="text" id="cx-search" placeholder="Search tools…"></div>
+    <div id="cx-tool-list"></div>
   </div>
-  <label>Data <span>JSON array of arrays — first row is headers</span>
-    <textarea id="g-data" placeholder='[["Gene","S1","Treatment"],["BRCA1",1.2,"Control"]]'></textarea>
-  </label>
-  <label style="display:inline-block;width:auto">Temperature <span>0=deterministic</span></label>
-  <input type="text" id="g-temp" value="0" style="width:80px;margin-left:8px">
-</div>
-
-<!-- ── MODIFY ───────────────────────────────────────────────────────── -->
-<div class="panel card" id="panel-modify">
-  <div class="section-label">Required</div>
-  <label>Existing config <span>JSON object</span>
-    <textarea id="m-config" style="min-height:120px" placeholder='{"graphType":"Bar","xAxis":["Expression"]}'></textarea>
-  </label>
-  <label>Instruction<input type="text" id="m-instr" placeholder="add a title My Chart and change colorScheme to Tableau"></label>
-  <div class="section-label">Optional</div>
-  <div class="row">
-    <div><label>Headers<input type="text" id="m-headers" placeholder="Gene, Sample1, Treatment"></label></div>
-    <div><label>Column types<input type="text" id="m-types" placeholder="Gene=string,Sample1=numeric"></label></div>
+  <div id="cx-main">
+  <!-- Context toolbar: shows the selected tool + its description (like the dashboards
+       "select a panel…" helper bar); install link on the right. -->
+  <div id="cx-toolbar">
+    <div style="flex:1;min-width:0">
+      <div id="cx-tb-title">Select a tool</div>
+      <div id="cx-tb-desc" class="helper">Pick a tool from the left panel to see its parameters and run it.</div>
+    </div>
+    <a class="btn-ghost" href="#" id="cx-install-link" style="text-decoration:none;white-space:nowrap">Run your own</a>
+    <a class="cx-gh" href="https://github.com/neuhausi/canvasxpress-mcp" target="_blank" rel="noopener" aria-label="View canvasxpress-mcp on GitHub"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"></path></svg></a>
   </div>
-  <label>Data<textarea id="m-data" placeholder='[["Gene","S1"],["BRCA1",1.2]]'></textarea></label>
-</div>
 
-<!-- ── ACTION ─────────────────────────────────────────────────────── -->
-<div class="panel card" id="panel-action">
-  <p class="hint">Returns a structured action descriptor dispatched through gogDispatchActions() — chart updates in place and undo/redo is preserved.</p>
-  <div class="section-label">Required</div>
-  <label>Instruction<input type="text" id="a-instr" placeholder="sort descending, group by treatment, change colorScheme to Tableau"></label>
-  <div class="section-label">Optional</div>
-  <label>Current gog_state <span>JSON — raw.config, filters, sort, grouping, etc.</span>
-    <textarea id="a-state" style="min-height:100px" placeholder='{"raw":{"config":{"graphType":"Bar"}},"sort":[],"filters":[]}'></textarea>
-  </label>
-  <div class="row">
-    <div><label>Headers<input type="text" id="a-headers" placeholder="Gene, Sample1, Treatment"></label></div>
-    <div><label>Column types<input type="text" id="a-types" placeholder="Gene=string,Sample1=numeric"></label></div>
-  </div>
-</div>
+  <div class="layout">
+    <div class="card" id="cx-panel"><div class="panel-scroll"><p class="tool-intro">Loading tools…</p></div></div>
+    <div class="resizer" id="cx-resizer" aria-label="Drag to resize"><span></span></div>
+    <div id="cx-rightcol">
+    <div class="preview-card" id="cx-right">
+      <div class="pv-head">
+        <span class="pv-title" id="cx-pv-title">Live preview</span>
+        <span class="sp"></span>
+        <span id="cx-result-badges"></span>
+      </div>
+      <div class="pv-body">
+        <div id="cx-empty">
+          <div class="big">📊</div>
+          <h3>Your chart appears here</h3>
+          <p>Fill in the form and run a tool. When the result carries data + config, a live CanvasXpress figure renders here.</p>
+        </div>
+        <div id="cx-preview-wrap" style="display:none"></div>
+      </div>
+      <div id="cx-foot">
+        <div class="actions" style="margin-top:0"><span style="font-size:.78rem;font-weight:700">Share</span><div id="cx-share"></div><button class="btn-ghost" id="cx-copy-share">Copy</button></div>
+        <details id="cx-config-drawer"><summary>Config</summary><pre id="cx-config-pre"></pre></details>
+        <details id="cx-response-drawer"><summary>Full response</summary><pre id="cx-response-pre"></pre></details>
+      </div>
+    </div><!-- #cx-right -->
+    </div><!-- #cx-rightcol -->
+  </div><!-- .layout -->
+  </div><!-- #cx-main -->
+ </div><!-- #cx-shell -->
 
-<!-- ── KAPLAN-MEIER ─────────────────────────────────────────────────── -->
-<div class="panel card" id="panel-km">
-  <p class="hint">At least one of description, headers, data, or config is required.</p>
-  <div class="section-label">Optional — provide at least one</div>
-  <label>Description<input type="text" id="km-desc" placeholder="e.g. Overall survival curve by treatment arm"></label>
-  <div class="row">
-    <div><label>Headers<input type="text" id="km-headers" placeholder="PatientID, OS_Time, OS_Status, Treatment"></label></div>
-    <div><label>Existing config <span>JSON — to validate/fix</span><input type="text" id="km-config" placeholder='{"graphType":"KaplanMeier","xAxis":["OS_Time"]}'></label></div>
-  </div>
-  <label>Data <span>JSON array — enables column detection</span>
-    <textarea id="km-data" placeholder='[["ID","Time","Event","Arm"],["P1",24,1,"Control"],["P2",18,0,"Drug A"]]'></textarea>
-  </label>
-  <label style="display:inline-block;width:auto">Temperature</label>
-  <input type="text" id="km-temp" value="0" style="width:80px;margin-left:8px">
+ <!-- Install / self-host: static, opened on demand from the "Run your own" link. -->
+ <div id="cx-install-overlay">
+   <div id="cx-install-backdrop"></div>
+   <div id="cx-install-dialog" role="dialog" aria-modal="true" aria-label="Run your own">
+     <button id="cx-install-close" aria-label="Close">&times;</button>
+     <div class="card" id="run-your-own" style="border:0"><p class="tool-intro">Loading install options…</p></div>
+   </div>
+ </div>
 </div>
-
-<!-- ── PARAMS ───────────────────────────────────────────────────────── -->
-<div class="panel card" id="panel-params">
-  <p class="hint">Pass graph_type, param_name, both, or neither for a full schema summary.</p>
-  <div class="row">
-    <div><label>Graph type <span>optional</span><input type="text" id="p-graph" placeholder="e.g. Heatmap, Scatter2D, Violin"></label></div>
-    <div><label>Parameter name <span>optional</span><input type="text" id="p-param" placeholder="e.g. colorScheme, areaType, lineType"></label></div>
-  </div>
-  <label style="display:inline-flex;align-items:center;gap:8px;margin-top:14px">
-    <input type="checkbox" id="p-refresh" style="width:auto"> <span>Force refresh from GitHub</span>
-  </label>
-</div>
-
-<!-- ── AXES ─────────────────────────────────────────────────────────── -->
-<div class="panel card" id="panel-axes">
-  <p class="hint">Returns axis assignment rules: valid axes, forbidden axes, and axis title parameter.</p>
-  <label>Graph type <span>required</span><input type="text" id="ax-graph" placeholder="e.g. Bar, Scatter2D, Heatmap, KaplanMeier, BarLine"></label>
-</div>
-
-<!-- ── SELECT CHART ─────────────────────────────────────────────────── -->
-<div class="panel card" id="panel-select">
-  <p class="hint">Chart type recommendation. Returns ranked candidates with rationale.<br>Provide <b>data</b>, <b>column_types</b>, or both. Intent is optional — omitting it scores on structure and column names only.</p>
-  <div class="section-label">Required — provide at least one of data or column_types</div>
-  <label>Data <span>JSON array of arrays — first row is headers; column types are inferred</span>
-    <textarea id="sel-data" style="min-height:80px" placeholder='[["Id","padj","Sig","xvals","-log10(yvals)"],["GENE1",0.001,"FC_P",1.5,9.2]]'></textarea>
-  </label>
-  <label>Column types <span>Col=type,… or JSON — overrides inferred types</span>
-    <input type="text" id="sel-types" placeholder="Expression=numeric,CellType=factor,Gene=string">
-  </label>
-  <div class="section-label">Optional</div>
-  <label>Intent <span>plain English — activates clinical keyword boosts</span>
-    <input type="text" id="sel-intent" placeholder="e.g. show expression distribution by cell type">
-  </label>
-  <label style="display:inline-block;width:auto">Number of rows <span style="font-weight:400;color:#888">(overrides row count inferred from data)</span></label>
-  <input type="text" id="sel-nsamples" placeholder="e.g. 500" style="width:120px;margin-left:8px">
-  <div style="margin-top:12px">
-    <label style="display:inline-flex;align-items:center;gap:6px;width:auto;font-weight:400">
-      <input type="checkbox" id="sel-llm-first" onchange="buildUrl()">
-      <span>LLM first <span style="color:#888;font-size:.8rem">— ask the LLM to freely choose before scoring</span></span>
-    </label>
-  </div>
-</div>
-
-<!-- ── EXPLAIN ──────────────────────────────────────────────────────── -->
-<div class="panel card" id="panel-explain">
-  <p class="hint">Returns a plain English explanation of any CanvasXpress config property.</p>
-  <label>Property name <span>required</span>
-    <input type="text" id="ex-prop" placeholder="e.g. colorScheme, groupingFactors, decorations, filterData">
-  </label>
-</div>
-
-<!-- ── EXPLAIN R ────────────────────────────────────────────────────── -->
-<div class="panel card" id="panel-explain-r">
-  <p class="hint">Usage guide for CanvasXpress in R. Leave topic blank for the full guide.</p>
-  <label>Topic <span>optional</span>
-    <select id="exr-topic">
-      <option value="">— all topics —</option>
-      <option value="installation">installation</option>
-      <option value="basic">basic</option>
-      <option value="data">data</option>
-      <option value="config">config</option>
-      <option value="shiny">shiny</option>
-      <option value="rmarkdown">rmarkdown</option>
-    </select>
-  </label>
-</div>
-
-<!-- ── EXPLAIN GGPLOT ───────────────────────────────────────────────── -->
-<div class="panel card" id="panel-explain-ggplot">
-  <p class="hint">Usage guide for the CanvasXpress ggplot2 bridge. Leave topic blank for the full guide.</p>
-  <label>Topic <span>optional</span>
-    <select id="exg-topic">
-      <option value="">— all topics —</option>
-      <option value="installation">installation</option>
-      <option value="geoms">geoms</option>
-      <option value="example">example</option>
-    </select>
-  </label>
-</div>
-
-<!-- ── MINIMAL PARAMS ───────────────────────────────────────────────── -->
-<div class="panel card" id="panel-minimal-params">
-  <p class="hint">Returns the minimal set of required parameters for a specific chart type.</p>
-  <label>Graph type <span>required</span><input type="text" id="mp-graph" placeholder="e.g. Scatter2D, Heatmap, KaplanMeier, BarLine"></label>
-</div>
-
-<!-- ── MAP ─────────────────────────────────────────────────────────── -->
-<div class="panel card" id="panel-map">
-  <p class="hint">Create a CanvasXpress map visualization config. Supply a map identifier — world region, country code, or U.S. state code/name.</p>
-  <div class="section-label">Required</div>
-  <label>Map ID <span>world region, country code, or state code/name</span>
-    <input type="text" id="map-id" placeholder="e.g. World, USAStates, USA, CAN, CA, Texas, Europe">
-  </label>
-  <div class="section-label">Optional</div>
-  <label>Title<input type="text" id="map-title" placeholder="e.g. COVID-19 Cases by State"></label>
-  <label>Color scheme<input type="text" id="map-scheme" placeholder="e.g. Blues, YlOrRd, RdBu"></label>
-  <label>Data <span>JSON array of arrays — first row is headers</span>
-    <textarea id="map-data" placeholder='[["State","Value"],["CA",42],["NY",38]]'></textarea>
-  </label>
-</div>
-
-<!-- ── Actions + URL + Result ───────────────────────────────────────── -->
-<div class="actions">
-  <button class="btn-primary" onclick="submit()">&#9654; Run</button>
-  <button class="btn-secondary" onclick="copyUrl()">&#128279; Copy URL</button>
-  <div id="url-box">—</div>
-</div>
-<div id="result">
-  <h3 id="result-title">Result</h3>
-  <div class="meta" id="result-meta"></div>
-  <pre id="result-pre"></pre>
-  <button id="cx-visualize" type="button" style="display:none;margin-top:8px">Visualize live</button>
-</div>
-<div id="preview">
-  <h3>Live Preview <span class="preview-hint">powered by CanvasXpress</span></h3>
-  <div id="cx-preview-wrap"><canvas id="cx-preview" width="1030" height="440"></canvas></div>
-</div>
+<div id="site-foot"></div>
 
 <script>
 const BASE = window.location.origin + window.location.pathname.replace(/\/ui\/?$/, '');
-let activeTab = 'generate';
-
-document.querySelectorAll('.tab').forEach(function(t) {
-  t.addEventListener('click', function() {
-    document.querySelectorAll('.tab, .panel').forEach(function(el){ el.classList.remove('active'); });
-    t.classList.add('active');
-    document.getElementById('panel-' + t.dataset.tab).classList.add('active');
-    activeTab = t.dataset.tab;
-    buildUrl();
-  });
-});
-
-function v(id){ var el=document.getElementById(id); return el?el.value.trim():''; }
-function chk(id){ var el=document.getElementById(id); return el?el.checked:false; }
-
-function buildUrl() {
-  var p = new URLSearchParams(), url = BASE + '/';
-  if (activeTab==='generate') {
-    url+='generate';
-    if(v('g-desc'))  p.set('description', v('g-desc'));
-    if(v('g-headers'))p.set('headers',     v('g-headers'));
-    if(v('g-types'))  p.set('column_types',v('g-types'));
-    if(v('g-data'))   p.set('data',        v('g-data'));
-    if(v('g-temp')&&v('g-temp')!=='0') p.set('temperature',v('g-temp'));
-  } else if (activeTab==='modify') {
-    url+='modify';
-    if(v('m-config'))  p.set('config',      v('m-config'));
-    if(v('m-instr'))   p.set('instruction', v('m-instr'));
-    if(v('m-headers')) p.set('headers',     v('m-headers'));
-    if(v('m-types'))   p.set('column_types',v('m-types'));
-    if(v('m-data'))    p.set('data',        v('m-data'));
-  } else if (activeTab==='action') {
-    url+='action';
-    if(v('a-instr'))   p.set('instruction', v('a-instr'));
-    if(v('a-state'))   p.set('gog_state',   v('a-state'));
-    if(v('a-headers')) p.set('headers',     v('a-headers'));
-    if(v('a-types'))   p.set('column_types',v('a-types'));
-  } else if (activeTab==='km') {
-    url+='km';
-    if(v('km-desc'))   p.set('description',v('km-desc'));
-    if(v('km-headers'))p.set('headers',    v('km-headers'));
-    if(v('km-data'))   p.set('data',       v('km-data'));
-    if(v('km-config')) p.set('config',     v('km-config'));
-    if(v('km-temp')&&v('km-temp')!=='0') p.set('temperature',v('km-temp'));
-  } else if (activeTab==='params') {
-    url+='params';
-    if(v('p-graph')) p.set('graph_type',v('p-graph'));
-    if(v('p-param')) p.set('param_name',v('p-param'));
-    if(chk('p-refresh')) p.set('refresh','true');
-  } else if (activeTab==='axes') {
-    url+='axes';
-    if(v('ax-graph')) p.set('graph_type',v('ax-graph'));
-  } else if (activeTab==='select') {
-    url+='select';
-    if(v('sel-intent'))   p.set('intent',      v('sel-intent'));
-    if(v('sel-types'))    p.set('column_types',v('sel-types'));
-    if(v('sel-data'))     p.set('data',        v('sel-data'));
-    if(v('sel-nsamples')) p.set('n_samples',   v('sel-nsamples'));
-    var llmCb=document.getElementById('sel-llm-first');
-    if(llmCb&&llmCb.checked) p.set('llm_first','true');
-  } else if (activeTab==='explain') {
-    url+='explain';
-    if(v('ex-prop')) p.set('property',v('ex-prop'));
-  } else if (activeTab==='explain-r') {
-    url+='explain-r';
-    if(v('exr-topic')) p.set('topic',v('exr-topic'));
-  } else if (activeTab==='explain-ggplot') {
-    url+='explain-ggplot';
-    if(v('exg-topic')) p.set('topic',v('exg-topic'));
-  } else if (activeTab==='minimal-params') {
-    url+='minimal-params';
-    if(v('mp-graph')) p.set('graph_type',v('mp-graph'));
-  } else if (activeTab==='map') {
-    url+='map';
-    if(v('map-id'))     p.set('map_id',      v('map-id'));
-    if(v('map-title'))  p.set('title',        v('map-title'));
-    if(v('map-scheme')) p.set('color_scheme', v('map-scheme'));
-    if(v('map-data'))   p.set('data',         v('map-data'));
-  }
-  var qs=p.toString(); url=qs?url+'?'+qs:url;
-  document.getElementById('url-box').textContent=url;
-  return url;
-}
-
-['g-desc','g-headers','g-types','g-data','g-temp',
- 'm-config','m-instr','m-headers','m-types','m-data',
- 'a-instr','a-state','a-headers','a-types',
- 'km-desc','km-headers','km-data','km-config','km-temp',
- 'p-graph','p-param','ax-graph',
- 'sel-intent','sel-types','sel-data','sel-nsamples',
- 'ex-prop','mp-graph',
- 'map-id','map-title','map-scheme','map-data'].forEach(function(id){
-  var el=document.getElementById(id);
-  if(el) el.addEventListener('input',buildUrl);
-});
-['p-refresh'].forEach(function(id){
-  var el=document.getElementById(id);
-  if(el) el.addEventListener('change',buildUrl);
-});
-['exr-topic','exg-topic'].forEach(function(id){
-  var el=document.getElementById(id);
-  if(el) el.addEventListener('change',buildUrl);
-});
-
-function copyUrl(){
-  var url=buildUrl();
-  navigator.clipboard.writeText(url).catch(function(){});
-  var btn=document.querySelector('.btn-secondary');
-  btn.textContent='Copied!';
-  setTimeout(function(){ btn.innerHTML='&#128279; Copy URL'; },1500);
-}
-
-var TITLE_MAP={
-  'generate':'Generated Config','modify':'Modified Config','action':'Action Descriptor',
-  'km':'KM Config','params':'Parameter Schema','axes':'Axis Info',
-  'select':'Chart Recommendation','explain':'Property Explanation','explain-r':'R Guide',
-  'explain-ggplot':'ggplot2 Guide','minimal-params':'Minimal Parameters',
-  'map':'Map Config'
+var TOOLS = [];
+var TOOL_BY_NAME = {};
+var currentTool = null;
+var lastArgs = {};
+var CURATED = { create: 'generate_canvasxpress_config', transform: 'modify_canvasxpress_config' };
+// Generate examples carry a small sample dataset so clicking one renders a real
+// chart (generate returns data+config only when data is supplied).
+// One or more examples per tool. Each is {label, args:{field:value}, run?}. Clicking a
+// chip fills those fields on the tool's auto-generated form and (unless run:false) runs
+// the tool. Objects/arrays are JSON-encoded into their textarea controls.
+var _BARMAT=[["Treatment","BRCA1","TP53","EGFR"],["Control",1.2,0.9,2.2],["Drug A",2.3,1.8,1.1],["Drug B",2.9,2.4,1.5]];
+var _CXDATA={y:{vars:["BRCA1","TP53","EGFR"],smps:["Control","Drug A","Drug B"],data:[[1.2,2.3,2.7],[0.9,1.8,2.2],[2.2,1.1,1.5]]}};
+var _SPEC={id:'demo', title:'Demo Dashboard', schemaVersion:'1.1',
+  layout:{cols:12, rowHeight:130, gap:12, items:[{panel:'p1', x:0,y:0,w:12,h:3}]},
+  panels:{p1:{title:'Expression', data:_CXDATA, config:{graphType:'Bar'}}}};
+var EXAMPLES = {
+  generate_canvasxpress_config: [
+    {label:'Clustered heatmap with RdBu colors and dendrograms on both axes',
+     args:{description:'Clustered heatmap with RdBu colors and dendrograms on both axes',
+       data:[["Gene","S1","S2","S3","S4"],["BRCA1",1.2,2.3,0.5,1.1],["TP53",0.9,1.8,2.1,0.4],["EGFR",2.2,0.3,1.5,1.9],["MYC",0.6,1.4,2.0,0.8]]}},
+    {label:'Grouped bar chart of expression by treatment',
+     args:{description:'Grouped bar chart of expression by treatment', data:_BARMAT}},
+    {label:'Violin plot of expression split by treatment',
+     args:{description:'Violin plot of expression split by treatment',
+       data:[["Rep","Control","Drug A","Drug B"],["R1",1.2,2.3,2.7],["R2",0.9,1.8,2.2],["R3",1.5,2.9,3.1],["R4",1.1,2.1,2.4],["R5",1.3,2.6,2.8],["R6",0.8,1.9,2.5],["R7",1.0,2.2,2.6],["R8",1.4,2.0,2.9]]}},
+    {label:'Scatter plot of weight vs mpg colored by cylinders',
+     args:{description:'Scatter plot of weight vs mpg colored by cylinders',
+       data:[["Car","Weight","MPG","Cylinders"],["A",3.2,21,6],["B",2.6,30,4],["C",3.9,15,8],["D",3.4,18,6],["E",2.2,33,4],["F",4.1,13,8]]}}
+  ],
+  modify_canvasxpress_config: [
+    {label:'Add a title and switch colorScheme to Tableau', args:{instruction:'add a title "My Chart" and change colorScheme to Tableau', config:{graphType:'Bar'}, data:_BARMAT}},
+    {label:'Make the bars horizontal', args:{instruction:'make the bars horizontal', config:{graphType:'Bar'}, data:_BARMAT}},
+    {label:'Move the legend to the bottom', args:{instruction:'show the legend at the bottom', config:{graphType:'Bar'}, data:_BARMAT}}
+  ],
+  validate_canvasxpress_config: [
+    {label:'Validate a Bar config', args:{data:_CXDATA, config:{graphType:'Bar'}}},
+    {label:'Catch an invalid parameter', args:{data:_CXDATA, config:{graphType:'Bar', notARealParam:true}}}
+  ],
+  render_canvasxpress_config: [
+    {label:'Render a Bar chart to PNG', args:{data:_CXDATA, config:{graphType:'Bar'}, width:800, height:500}}
+  ],
+  convert_plotly_to_canvasxpress: [
+    {label:'Convert a Plotly bar figure', args:{figure_json:{data:[{type:'bar', x:['A','B','C'], y:[4,7,3]}], layout:{title:'Demo'}}}}
+  ],
+  convert_highcharts_to_canvasxpress: [
+    {label:'Convert a Highcharts column chart', args:{options:{chart:{type:'column'}, title:{text:'Demo'}, xAxis:{categories:['A','B','C']}, series:[{name:'Series', data:[4,7,3]}]}}}
+  ],
+  upload_canvasxpress_file: [
+    {label:'Upload a small CSV (click Run to send)', run:false, args:{name:'demo.csv', text:'Gene,S1,S2\nBRCA1,1.2,2.3\nTP53,0.9,1.8'}}
+  ],
+  reconstruct_figure_from_url: [
+    {label:'Reconstruct figure 1 from an article URL', run:false, args:{url:'https://www.example.com/article', figure:1}}
+  ],
+  reconstruct_figure_from_image: [
+    {label:'Reconstruct from a chart image (paste base64, then Run)', run:false, args:{media_type:'image/png', caption:'bar chart of sales by region'}}
+  ],
+  generate_km_config: [
+    {label:'Kaplan-Meier survival by treatment arm',
+     args:{description:'Overall survival by treatment arm',
+       data:[["Patient","Time","Status","Arm"],["P1",5,1,"A"],["P2",8,0,"A"],["P3",3,1,"B"],["P4",12,1,"B"],["P5",7,0,"A"],["P6",9,1,"B"],["P7",4,1,"B"],["P8",11,0,"A"]]}}
+  ],
+  query_canvasxpress_params: [
+    {label:'Parameters for a Scatter2D', args:{graph_type:'Scatter2D'}},
+    {label:'Define the colorScheme parameter', args:{param_name:'colorScheme'}}
+  ],
+  get_axes_info: [
+    {label:'Axis rules for a Bar chart', args:{graph_type:'Bar'}},
+    {label:'Axis rules for a Heatmap', args:{graph_type:'Heatmap'}}
+  ],
+  annotate_semantic_types: [
+    {label:'Annotate clinical columns', args:{headers:["Patient","Age","Response","Dose"], data:[["P1",45,"CR",10],["P2",60,"PR",20],["P3",52,"SD",15]]}}
+  ],
+  select_canvasxpress_chart: [
+    {label:'Recommend a chart for AE counts by arm', args:{intent:'AE counts by SOC across treatment arms', column_types:{SOC:'string', Arm:'string', Count:'numeric'}}}
+  ],
+  list_chart_types: [
+    {label:'List every supported chart type', args:{}}
+  ],
+  explain_config_property: [
+    {label:'Explain colorScheme', args:{property:'colorScheme'}},
+    {label:'Explain graphOrientation', args:{property:'graphOrientation'}}
+  ],
+  explain_canvasxpress_r: [
+    {label:'Use CanvasXpress in Shiny', args:{topic:'shiny'}}
+  ],
+  explain_canvasxpress_ggplot: [
+    {label:'ggplot2 → CanvasXpress: supported geoms', args:{topic:'geoms'}},
+    {label:'ggplot2 conversion overview', args:{topic:'overview'}}
+  ],
+  compose_canvasxpress_dashboard: [
+    {label:'Two-panel clinical dashboard', args:{title:'Clinical Overview', columns:2, panels:[
+      {title:'Adverse events', data:_BARMAT, config:{graphType:'Bar'}},
+      {title:'Expression', data:[["Gene","S1","S2","S3"],["BRCA1",1.2,2.3,0.5],["TP53",0.9,1.8,2.1],["EGFR",2.2,0.3,1.5]], config:{graphType:'Heatmap'}}
+    ]}}
+  ],
+  suggest_canvasxpress_dashboard: [
+    {label:'Suggest a dashboard from CSV', args:{title:'Sales', csv:'Region,Revenue,Units,Quarter\nNA,120,30,Q1\nEU,98,22,Q1\nNA,140,35,Q2\nEU,110,27,Q2\nAPAC,90,19,Q1\nAPAC,105,24,Q2'}}
+  ],
+  get_canvasxpress_dashboard_result: [
+    {label:'Fetch a held result by id', run:false, args:{result_id:'<result_id from suggest/compose>'}}
+  ],
+  validate_dashboard_spec: [
+    {label:'Validate a dashboard spec', args:{spec:_SPEC}}
+  ],
+  publish_canvasxpress_dashboard: [
+    {label:'Publish a dashboard (click Run to publish)', run:false, args:{spec:_SPEC, visibility:'unlisted'}}
+  ],
+  explain_canvasxpress_dashboards: [
+    {label:'Dashboards overview', args:{topic:'overview'}},
+    {label:'Dashboard spec format', args:{topic:'spec'}}
+  ],
+  get_minimal_parameters: [
+    {label:'Minimal parameters for a Heatmap', args:{graph_type:'Heatmap'}},
+    {label:'Minimal parameters for a Bar', args:{graph_type:'Bar'}}
+  ],
+  create_map_config: [
+    {label:'US states choropleth of cases', args:{map_id:'USAStates', color_scheme:'YlOrRd', color_by:'Cases', data:[["State","Cases"],["CA",120],["NY",98],["TX",110],["FL",85],["WA",60],["IL",72],["GA",64],["OH",58]]}},
+    {label:'World map of a metric', args:{map_id:'World', color_scheme:'Blues', color_by:'Value', data:[["Country","Value"],["USA",120],["CAN",80],["MEX",60],["BRA",95],["GBR",70],["FRA",65],["DEU",88],["CHN",130]]}}
+  ],
+  create_locus_config: [
+    {label:'LocusZoom association plot', args:{data:[["SNP","CHR","POS","P"],["rs1",1,1000,0.2],["rs2",1,2000,0.001],["rs3",1,3000,0.05],["rs4",1,4000,0.3],["rs5",1,5000,0.0005]], chrom:'CHR', pos:'POS', p:'P', labs:'SNP'}}
+  ]
 };
 
-async function submit(){
-  var url=buildUrl();
-  var resultEl=document.getElementById('result');
-  var preEl=document.getElementById('result-pre');
-  var metaEl=document.getElementById('result-meta');
-  var titleEl=document.getElementById('result-title');
-  resultEl.style.display='block';
-  preEl.textContent='Loading\u2026';
-  metaEl.textContent='';
-  document.getElementById('cx-visualize').style.display='none';
-  titleEl.textContent=TITLE_MAP[activeTab]||'Result';
-  try {
-    var resp=await fetch(url);
-    var data=await resp.json();
-    if(data.error){
-      metaEl.innerHTML='<span class="badge invalid">Error '+resp.status+'</span>';
-      preEl.textContent=data.error; return;
-    }
-    if(activeTab==='action'){
-      var valid=data.valid, warns=data.warnings||[];
-      var badge=valid?'<span class="badge valid">✓ valid</span>':'<span class="badge invalid">✗ failed</span>';
-      var actions=data.actions||(data.action?[data.action]:[]);
-      metaEl.innerHTML=badge+' &nbsp; actions: <b>'+actions.length+'</b>';
-      if(warns.length) metaEl.innerHTML+='<br><span class="badge warn">⚠ '+warns.join(' | ')+'</span>';
-      if(actions.length) metaEl.innerHTML+='<br>types: <b>'+actions.map(function(a){return a.type;}).join(', ')+'</b>';
-      preEl.textContent=JSON.stringify(data.actions||data.action||data,null,2);
-    } else if(['generate','modify','km','map'].indexOf(activeTab)!==-1){
-      var cfg=data.config||{}, valid=data.valid, warns=data.warnings||[], errs=data.errors||[];
-      var badge=(valid&&!errs.length)?'<span class="badge valid">\u2713 valid</span>':'<span class="badge invalid">\u2717 issues</span>';
-      var gt=cfg.graphType||'?', hdr=(data.headers_used||[]).join(', ')||'\u2014';
-      metaEl.innerHTML='graphType: <b>'+gt+'</b>'+badge+' &nbsp; headers: '+hdr;
-      if(warns.length) metaEl.innerHTML+='<br><span class="badge warn">\u26a0 '+warns.join(' | ')+'</span>';
-      if(errs.length)  metaEl.innerHTML+='<br><span class="badge invalid">\u2716 '+errs.join(' | ')+'</span>';
-      if(activeTab==='modify'&&data.changes){
-        var c=data.changes;
-        metaEl.innerHTML+='<br>added: '+((c.added||[]).join(', ')||'none')+
-          ' &nbsp; removed: '+((c.removed||[]).join(', ')||'none')+
-          ' &nbsp; changed: '+((c.changed||[]).join(', ')||'none');
-      }
-      if(activeTab==='km'&&data.column_detection){
-        var cd=data.column_detection;
-        metaEl.innerHTML+='<br>time: <b>'+(cd.time_col||'?')+'</b>'+
-          ' &nbsp; event: <b>'+(cd.event_col||'?')+'</b>'+
-          ' &nbsp; groups: <b>'+(cd.group_cols||[]).join(', ')+'</b>'+
-          ' &nbsp; confidence: <b>'+cd.confidence+'</b>';
-      }
-      if(data.removed_params&&data.removed_params.length)
-        metaEl.innerHTML+='<br><span class="badge warn">stripped: '+data.removed_params.join(', ')+'</span>';
-      preEl.textContent=JSON.stringify(activeTab==='km'?data:cfg,null,2);
-      var vizBtn=document.getElementById('cx-visualize');
-      var rawData=data.data||null;
-      if(!rawData){var di=v(activeTab==='generate'?'g-data':activeTab==='modify'?'m-data':activeTab==='km'?'km-data':'map-data');if(di){try{rawData=JSON.parse(di);}catch(e){rawData=null;}}}
-      if(rawData&&Array.isArray(rawData)&&rawData.length>=2){
-        vizBtn.style.display='inline-block';
-        vizBtn.onclick=function(){renderPreview(cfg,rawData);};
-      } else { vizBtn.style.display='none'; document.getElementById('preview').style.display='none'; }
-    } else if(activeTab==='params'){
-      var count=data.param_count||(data.params?Object.keys(data.params).length:'?');
-      metaEl.innerHTML=count+' parameters &nbsp; source: <b>'+(data.schema_source||'?')+'</b>';
-      preEl.textContent=JSON.stringify(data,null,2);
-    } else if(activeTab==='select'){
-      var top=data.top_recommendation;
-      if(top) metaEl.innerHTML='Top recommendation: <b>'+top.graphType+'</b>';
-      preEl.textContent=JSON.stringify(data,null,2);
-      // Only render preview when the user supplied data
-      var selRaw = v('sel-data');
-      if(selRaw && top && top.minimal_config) {
-        var selParsed = null;
-        try { selParsed = JSON.parse(selRaw); } catch(e){}
-        renderPreview(top.minimal_config, selParsed);
-      } else {
-        document.getElementById('preview').style.display = 'none';
-      }
-    } else {
-      preEl.textContent=JSON.stringify(data,null,2);
-    }
-  } catch(e){ preEl.textContent='Request failed: '+e; }
+function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
+// Pretty, syntax-highlighted JSON for the Config / Full-response panes.
+function prettyJson(obj){
+  var json;
+  try{ json = JSON.stringify(obj, null, 2); }catch(e){ json = String(obj); }
+  if (json === undefined) json = String(obj);
+  json = json.replace(/[&<>]/g, function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c];});
+  return json.replace(/("(\\u[a-zA-Z0-9]{4}|\\[^u]|[^\\"])*"(\s*:)?|\b(true|false|null)\b|-?\d+(?:\.\d*)?(?:[eE][+\-]?\d+)?)/g, function(m){
+    var cls='cx-j-num';
+    if(/^"/.test(m)){ cls = /:$/.test(m) ? 'cx-j-key' : 'cx-j-str'; }
+    else if(/true|false/.test(m)){ cls='cx-j-bool'; }
+    else if(/null/.test(m)){ cls='cx-j-null'; }
+    return '<span class="'+cls+'">'+m+'</span>';
+  });
+}
+function prettyName(n){ return String(n).replace(/_/g,' ').replace(/\b\w/g,function(m){return m.toUpperCase();}); }
+function titleOf(t){ return (t.annotations && t.annotations.title) || prettyName(t.name); }
+function categoryOf(t){
+  if (t.meta && t.meta.category) return t.meta.category;
+  var ttl = (t.annotations && t.annotations.title) || prettyName(t.name);
+  return String(ttl).split(/\s+/)[0] || 'Tools';
+}
+// Small per-category icons for the rail (echoes the dashboards nav's icon+label rows).
+var CAT_ICON = {
+  Featured:'⭐', Annotate:'🏷️', CanvasXpress:'📘', Compose:'🧩',
+  Convert:'🔄', Create:'✨', Dashboards:'📊', Explain:'💡',
+  Generate:'⚡', Get:'📥', List:'📋', Publish:'🚀',
+  Reconstruct:'🖼️', Render:'🎨', Search:'🔍', Select:'🎯',
+  Suggest:'💬', Upload:'📤', Validate:'✅', ggplot:'📈'
+};
+function iconFor(t){
+  if (t.name===CURATED.create) return '✨';     // ✨
+  if (t.name===CURATED.transform) return '✏️'; // ✏️
+  return CAT_ICON[categoryOf(t)] || '🔧';  // 🔧
 }
 
-(function restoreFromUrl(){
-  var p=new URLSearchParams(window.location.search);
-  var tab=p.get('_tab')||'generate';
-  var tabEl=document.querySelector('[data-tab='+tab+']');
-  if(tabEl) tabEl.click();
-  var map={'g-desc':'description','g-headers':'headers','g-types':'column_types',
-    'g-data':'data','g-temp':'temperature','m-config':'config','m-instr':'instruction',
-    'm-headers':'headers','m-types':'column_types','m-data':'data',
-    'km-desc':'description','km-headers':'headers','km-data':'data',
-    'km-config':'config','km-temp':'temperature','p-graph':'graph_type',
-    'p-param':'param_name','ax-graph':'graph_type','sel-intent':'intent',
-    'sel-types':'column_types','sel-nsamples':'n_samples','ex-prop':'property',
-    'mp-graph':'graph_type',
-    'map-id':'map_id','map-title':'title','map-scheme':'color_scheme','map-data':'data'};
-  Object.keys(map).forEach(function(id){
-    var val=p.get(map[id]), el=document.getElementById(id);
-    if(val&&el) el.value=val;
+// Theme follows the site / CanvasXpress toolbar (html[data-bs-theme]); no own toggle.
+
+// ── schema-driven form ─────────────────────────────────────────────────────
+function effSpec(spec){
+  // Optional params arrive as anyOf/oneOf [T, null] with no top-level type; resolve
+  // to the first non-null branch so the control reflects the real type/enum.
+  var branches = spec.anyOf || spec.oneOf;
+  if (branches){
+    for (var i=0;i<branches.length;i++){ if (branches[i] && branches[i].type!=='null') return branches[i]; }
+  }
+  return spec;
+}
+function controlFor(name, spec, required){
+  var eff = effSpec(spec);
+  var type = eff.type || (eff.enum ? 'string' : 'string');
+  var enumVals = eff.enum;
+  var id = 'f-'+name;
+  var html = '<label for="'+id+'">'+esc(name)+(required?'<span class="req">*</span>':'')+'</label>';
+  var def = spec.default!=null ? spec.default : eff.default;
+  if (enumVals){
+    html += '<select id="'+id+'" data-ptype="enum">';
+    html += '<option value="">— choose —</option>';
+    enumVals.forEach(function(opt){
+      var sel = (def!=null && String(def)===String(opt)) ? ' selected' : '';
+      html += '<option value="'+esc(opt)+'"'+sel+'>'+esc(opt)+'</option>';
+    });
+    html += '</select>';
+  } else if (type==='boolean'){
+    var ck = def===true ? ' checked' : '';
+    html += '<div><input type="checkbox" id="'+id+'" data-ptype="boolean"'+ck+'> <span style="font-size:.82rem">enabled</span></div>';
+  } else if (type==='integer' || type==='number'){
+    html += '<input type="number" id="'+id+'" data-ptype="'+type+'"'+(def!=null?(' value="'+esc(def)+'"'):'')+'>';
+  } else if (type==='array' || type==='object'){
+    var ph = type==='array' ? '[ … ]  (JSON)' : '{ … }  (JSON)';
+    var preset = def!=null ? JSON.stringify(def) : '';
+    html += '<textarea id="'+id+'" data-ptype="json" placeholder="'+esc(ph)+'">'+esc(preset)+'</textarea>';
+    if (name==='data' || name==='headers'){
+      html += '<button type="button" class="btn-ghost cx-csv" data-target="'+id+'" style="margin-top:4px">Paste CSV →</button>';
+    }
+  } else if (name==='csv' || name==='text' || /\bCSV\b|multi-line|multiline|newline/i.test(spec.description||'')) {
+    // Multi-line string (e.g. CSV body): a text input would strip the newlines.
+    html += '<textarea id="'+id+'" data-ptype="string" rows="5">'+(def!=null?esc(def):'')+'</textarea>';
+  } else {
+    html += '<input type="text" id="'+id+'" data-ptype="string"'+(def!=null?(' value="'+esc(def)+'"'):'')+'>';
+  }
+  var desc = spec.description;
+  if (desc){ html += '<p class="help">'+esc(desc)+'</p>'; }
+  else { html += '<p class="help missing">(no description)</p>'; }
+  return html;
+}
+
+function renderPanel(tool, opts){
+  opts = opts || {};
+  currentTool = tool;
+  var el = document.getElementById('cx-panel');
+  var schema = tool.inputSchema || {};
+  var props = schema.properties || {};
+  var required = schema.required || [];
+  var html = '<div class="panel-scroll">';
+  // Title + description live in the context toolbar now (set by select()).
+  if (opts.examples && EXAMPLES[tool.name]){
+    html += '<div class="ex-title">Examples</div>';
+    html += '<div class="chips">';
+    EXAMPLES[tool.name].forEach(function(ex){ html += '<span class="chip cx-example">'+esc(ex.label||'Example')+'</span>'; });
+    html += '</div>';
+  }
+  html += '<form id="cx-form">';
+  var order = Object.keys(props);
+  order.sort(function(a,b){ return (required.indexOf(b)>-1?1:0)-(required.indexOf(a)>-1?1:0); });
+  order.forEach(function(k){ html += controlFor(k, props[k], required.indexOf(k)>-1); });
+  if (!order.length) html += '<p class="help">This tool takes no arguments.</p>';
+  html += '</form>';
+  html += '</div>';  // .panel-scroll
+  // Run/Reset pinned to the bottom of the panel (submit via the form= attribute,
+  // so the bar can live outside the scrolling form — the dashboards composer pattern).
+  html += '<div class="panel-actions">'
+       + '<button type="submit" form="cx-form" class="btn-primary">Run '+esc(titleOf(tool))+'</button>'
+       + '<button type="button" class="btn-secondary" id="cx-reset">Reset</button></div>';
+  el.innerHTML = html;
+
+  document.querySelectorAll('#cx-panel .cx-example').forEach(function(c, idx){
+    c.addEventListener('click', function(){
+      var ex = (EXAMPLES[tool.name]||[])[idx]; if(!ex) return;
+      var args = ex.args || {};
+      Object.keys(args).forEach(function(k){
+        var el = document.getElementById('f-'+k); if(!el) return;
+        var v = args[k];
+        if (el.getAttribute('data-ptype')==='boolean'){ el.checked = !!v; }
+        else if (v!==null && typeof v==='object'){ el.value = JSON.stringify(v); }
+        else { el.value = String(v); }
+      });
+      if (ex.run!==false){ runTool(tool); }   // auto-run so the result/graph appears
+      else {
+        var f = document.getElementById('f-description') || document.getElementById('f-instruction') || document.querySelector('#cx-form input,#cx-form textarea');
+        if (f) f.focus();
+      }
+    });
   });
-  if(p.get('refresh')==='true'){var el=document.getElementById('p-refresh');if(el)el.checked=true;}
-  if(p.get('llm_first')==='true'){var el=document.getElementById('sel-llm-first');if(el)el.checked=true;}
-  if(p.get('topic')){['exr-topic','exg-topic'].forEach(function(id){var el=document.getElementById(id);if(el)el.value=p.get('topic');});}
-  buildUrl();
+  document.querySelectorAll('#cx-panel .cx-csv').forEach(function(b){
+    b.addEventListener('click', function(){
+      var ta = document.getElementById(b.dataset.target);
+      var csv = prompt('Paste CSV (comma-separated, one row per line):');
+      if (csv==null) return;
+      var rows = csv.trim().split(/\r?\n/).map(function(r){
+        return r.split(',').map(function(c){ var n=Number(c); return (c.trim()!=='' && !isNaN(n))?n:c.trim(); });
+      });
+      ta.value = JSON.stringify(b.dataset.target==='f-headers' ? rows[0] : rows);
+    });
+  });
+  document.getElementById('cx-reset').addEventListener('click', function(){ renderPanel(tool, opts); });
+  document.getElementById('cx-form').addEventListener('submit', function(e){ e.preventDefault(); runTool(tool); });
+  if (!opts.keepHash){ try{ if (/^[A-Za-z0-9_]+$/.test(tool.name)) location.hash = tool.name; }catch(e){} }
+}
+
+function collectArgs(tool){
+  var props = (tool.inputSchema||{}).properties || {};
+  var args = {};
+  Object.keys(props).forEach(function(k){
+    var el = document.getElementById('f-'+k); if(!el) return;
+    var pt = el.getAttribute('data-ptype');
+    if (pt==='boolean'){ if (el.checked) args[k]=true; return; }
+    var raw = (el.value!=null?el.value:'').trim();
+    if (raw==='') return;
+    if (pt==='integer'){ args[k]=parseInt(raw,10); }
+    else if (pt==='number'){ args[k]=parseFloat(raw); }
+    else if (pt==='json'){ try{ args[k]=JSON.parse(raw); }catch(err){ throw new Error('Field "'+k+'" must be valid JSON: '+err.message); } }
+    else { args[k]=raw; }
+  });
+  return args;
+}
+
+function resetPreview(){
+  // Preview panel stays visible; reset it to its empty state until a tool is run.
+  document.getElementById('cx-right').style.display='flex';
+  var pvbody=document.querySelector('#cx-right .pv-body'); if(pvbody) pvbody.style.display='flex';
+  document.getElementById('cx-empty').style.display='';
+  var wrap=document.getElementById('cx-preview-wrap'); wrap.style.display='none'; wrap.innerHTML='';
+  document.getElementById('cx-foot').style.display='none';
+  document.getElementById('cx-result-badges').innerHTML='';
+  document.getElementById('cx-pv-title').textContent='Live preview';
+}
+
+function showPanel(){ document.getElementById('cx-right').style.display='flex'; colHeights(); }
+
+function runTool(tool){
+  var badges=document.getElementById('cx-result-badges');
+  var foot=document.getElementById('cx-foot');
+  var args;
+  try{ args=collectArgs(tool); }
+  catch(err){ showPanel(); foot.style.display='block'; badges.innerHTML='<span class="err">'+esc(err.message)+'</span>'; return; }
+  lastArgs = args;  // preview falls back to these when a tool returns config without data
+  var url = BASE + '/call/' + tool.name;
+  document.getElementById('cx-share').textContent = url;
+  document.getElementById('cx-pv-title').textContent = titleOf(tool);
+  showPanel();
+  badges.innerHTML='<span class="help">Running…</span>';
+  fetch(url, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(args)})
+    .then(function(r){ return r.json().then(function(j){ return {ok:r.ok, j:j}; }); })
+    .then(function(x){ renderResult(tool, x); })
+    .catch(function(err){ foot.style.display='block'; badges.innerHTML='<span class="err">Request failed: '+esc(err.message)+'</span>'; });
+}
+
+function renderResult(tool, x){
+  var badges=document.getElementById('cx-result-badges');
+  var foot=document.getElementById('cx-foot');
+  var empty=document.getElementById('cx-empty');
+  var wrap=document.getElementById('cx-preview-wrap');
+  var pvbody=document.querySelector('#cx-right .pv-body');
+  var res = x.j && x.j.result;
+  showPanel();
+  foot.style.display='block';
+  document.getElementById('cx-pv-title').textContent = titleOf(tool);
+  document.getElementById('cx-response-pre').innerHTML = prettyJson(x.j);
+  if (!x.ok || (x.j && x.j.error)){
+    badges.innerHTML='<span class="err">'+esc((x.j&&x.j.error)||'Error')+'</span>';
+    document.getElementById('cx-config-drawer').style.display='none';
+    if(pvbody) pvbody.style.display='none'; wrap.style.display='none'; wrap.innerHTML='';
+    return;
+  }
+  var b='';
+  if (res && (res.valid!==undefined || res.ok!==undefined)){
+    var good = res.valid!==undefined ? res.valid : res.ok;
+    b += '<span class="badge '+(good?'valid':'invalid')+'">'+(good?'valid':'invalid')+'</span>';
+  }
+  var warns = res && (res.warnings || (res.param_warnings && res.param_warnings.warnings));
+  if (warns && warns.length) b += '<span class="badge warn">'+warns.length+' warning'+(warns.length>1?'s':'')+'</span>';
+
+  var cfg = (res && res.config) || lastArgs.config;
+  var data = (res && res.data) || lastArgs.data;
+  var cdrawer = document.getElementById('cx-config-drawer');
+  if (cfg){ cdrawer.style.display=''; document.getElementById('cx-config-pre').innerHTML = prettyJson(cfg); }
+  else { cdrawer.style.display='none'; }
+
+  if (data && cfg && typeof CanvasXpress!=='undefined'){
+    if(pvbody) pvbody.style.display='flex';
+    empty.style.display='none'; wrap.style.display='block';
+    wrap.innerHTML='<canvas id="cx-live" width="1030" height="440"></canvas>';
+    try{ new CanvasXpress({renderTo:'cx-live', data:data, config:cfg}); }
+    catch(e){ wrap.innerHTML='<p class="err">Could not render preview: '+esc(e.message)+'</p>'; empty.style.display='none'; }
+    badges.innerHTML = b;
+  } else {
+    // No chart for this tool: hide the preview area, keep the result drawers.
+    if(pvbody) pvbody.style.display='none'; empty.style.display='none'; wrap.style.display='none'; wrap.innerHTML='';
+    badges.innerHTML = b || '<span class="help">Done — see Full response.</span>';
+  }
+}
+
+// ── tool list / intents ─────────────────────────────────────────────────────
+function renderList(){
+  var q = (document.getElementById('cx-search').value||'').toLowerCase();
+  var list = document.getElementById('cx-tool-list');
+  var match = function(t){ return !q || (t.name+' '+titleOf(t)+' '+(t.description||'')).toLowerCase().indexOf(q)>-1; };
+  var rowHtml = function(t){
+    var act = currentTool && currentTool.name===t.name ? ' active':'';
+    return '<div class="tool-row'+act+'" data-name="'+esc(t.name)+'">'
+         + '<span class="t-ico">'+iconFor(t)+'</span>'
+         + '<div class="t-main">'
+         + '<div class="t-name">'+esc(titleOf(t))+'</div>'
+         + '<div class="t-desc">'+(t.description?esc(t.description):'<span class="err">(no description)</span>')+'</div>'
+         + '</div></div>';
+  };
+  var html='';
+  // Featured: the two curated intents, pinned at the top of the rail.
+  var feats=[CURATED.create, CURATED.transform].map(function(n){return TOOL_BY_NAME[n];}).filter(Boolean).filter(match);
+  if (feats.length){ html+='<div class="cat">Featured</div>'; feats.forEach(function(t){ html+=rowHtml(t); }); }
+  // Everything else, grouped by category.
+  var rest=TOOLS.filter(function(t){ return t.name!==CURATED.create && t.name!==CURATED.transform && match(t); });
+  var cats={}, order=[];
+  rest.forEach(function(t){ var c=categoryOf(t); if(!cats[c]){cats[c]=[];order.push(c);} cats[c].push(t); });
+  order.sort();
+  order.forEach(function(c){
+    html += '<div class="cat">'+esc(c)+'</div>';
+    cats[c].forEach(function(t){ html += rowHtml(t); });
+  });
+  if (!html) html='<p class="help">No tools match.</p>';
+  list.innerHTML = html;
+  document.querySelectorAll('#cx-tool-list .tool-row').forEach(function(row){
+    row.addEventListener('click', function(){ select(row.dataset.name); });
+  });
+}
+
+function select(name){
+  var t = TOOL_BY_NAME[name]; if(!t) return;
+  var curated = name===CURATED.create || name===CURATED.transform;
+  document.getElementById('cx-tb-title').textContent = titleOf(t);
+  var desc = document.getElementById('cx-tb-desc');
+  if (t.description){ desc.textContent = t.description; desc.classList.remove('err'); }
+  else { desc.innerHTML = '<span class="err">(no description)</span>'; }
+  renderPanel(t, {examples: !!EXAMPLES[t.name]});
+  resetPreview();
+  renderList();
+  colHeights();
+}
+
+// Sidebar + sticky column heights/offsets are now pure CSS (calc off --cx-nav), so
+// there is no JS measurement to race with stylesheet loading. Kept as a no-op for
+// the existing callers.
+function colHeights(){}
+
+// Resizer: drag to set the parameters-panel width (persisted).
+(function(){
+  var res = document.getElementById('cx-resizer'); if(!res) return;
+  var dragging = false;
+  try{ var saved = localStorage.getItem('cx-params-w'); if(saved) document.documentElement.style.setProperty('--cx-params-w', saved); }catch(e){}
+  res.addEventListener('mousedown', function(e){ dragging = true; e.preventDefault(); document.body.style.userSelect='none'; });
+  window.addEventListener('mousemove', function(e){
+    if(!dragging) return;
+    var panel = document.getElementById('cx-panel');
+    var left = panel.getBoundingClientRect().left;
+    var w = Math.max(320, Math.min(760, e.clientX - left));
+    document.documentElement.style.setProperty('--cx-params-w', w + 'px');
+  });
+  window.addEventListener('mouseup', function(){
+    if(!dragging) return; dragging=false; document.body.style.userSelect='';
+    try{ localStorage.setItem('cx-params-w', getComputedStyle(document.documentElement).getPropertyValue('--cx-params-w').trim()); }catch(e){}
+  });
 })();
 
-// ── CanvasXpress live preview (Select Chart tab only) ────────────────────────
-var _cxPreviewInstance = null;
+document.getElementById('cx-search').addEventListener('input', renderList);
 
-/**
- * Convert [[headers],[row,...], ...] into CanvasXpress raw data format.
- * CanvasXpress accepts data as a flat array-of-arrays (first row = headers)
- * when passed as the `data` key — identical to the km.json example format.
- * We pass it straight through so CX handles type detection itself, mirroring
- * how callbackLLM in canvasXpress.init.js works.
- */
-function buildCxData(rawData) {
-  if (!rawData || !Array.isArray(rawData) || rawData.length < 2) return null;
-  return rawData;  // CanvasXpress accepts [[headers],[row...], ...] directly
+// ── install / self-host panel (P3) ─────────────────────────────────────────
+function renderInstall(){
+  var el=document.getElementById('run-your-own');
+  var cfg = '{\n  "mcpServers": {\n    "canvasxpress": {\n      "url": "https://canvasxpress.org/mcp"\n    }\n  }\n}';
+  var quick = 'git clone https://github.com/neuhausi/canvasxpress-mcp\n'
+    + 'cd canvasxpress-mcp\n'
+    + 'pip install -r requirements.txt        # full pinned env\n'
+    + '# or a smaller install: pip install -e ".[anthropic]"  (openai|gemini|bedrock|ollama; add render for PNG, figure for figure reconstruction)';
+  el.innerHTML =
+    '<h2>Run your own</h2>'
+    + '<p class="tool-intro">This page talks to a hosted CanvasXpress MCP server. You can point a client at it, or run your own.</p>'
+    + '<ul style="font-size:.86rem;line-height:1.7;margin:4px 0 10px;padding-left:20px">'
+    + '<li><b>Hosted endpoint</b> (zero install): <a href="https://canvasxpress.org/mcp">https://canvasxpress.org/mcp</a> — <code>https://canvasxpress.org/mcp</code></li>'
+    + '<li><b>Public source:</b> <a href="https://github.com/neuhausi/canvasxpress-mcp">https://github.com/neuhausi/canvasxpress-mcp</a></li>'
+    + '<li><b>MCP Registry:</b> <a href="https://registry.modelcontextprotocol.io/?search=org.canvasxpress/mcp">org.canvasxpress/mcp</a></li>'
+    + '</ul>'
+    + '<label>Quickstart</label><pre id="cx-quick">'+esc(quick)+'</pre>'
+    + '<button type="button" class="btn-ghost" id="cx-copy-quick" style="margin-top:6px">Copy</button>'
+    + '<label style="margin-top:14px">MCP client config (hosted endpoint)</label><pre id="cx-clientcfg">'+esc(cfg)+'</pre>'
+    + '<button type="button" class="btn-ghost" id="cx-copy-cfg" style="margin-top:6px">Copy</button>';
+  document.getElementById('cx-copy-quick').addEventListener('click', function(){ copyText(quick, this); });
+  document.getElementById('cx-copy-cfg').addEventListener('click', function(){ copyText(cfg, this); });
+}
+function copyText(txt, btn){
+  try{ navigator.clipboard.writeText(txt); var o=btn.textContent; btn.textContent='Copied!'; setTimeout(function(){btn.textContent=o;},1200); }catch(e){}
+}
+document.getElementById('cx-copy-share').addEventListener('click', function(){ copyText(document.getElementById('cx-share').textContent, this); });
+
+// Install / self-host overlay open/close.
+(function(){
+  var ov=document.getElementById('cx-install-overlay');
+  function open(e){ if(e) e.preventDefault(); ov.classList.add('open'); }
+  function close(){ ov.classList.remove('open'); }
+  document.getElementById('cx-install-link').addEventListener('click', open);
+  document.getElementById('cx-install-close').addEventListener('click', close);
+  document.getElementById('cx-install-backdrop').addEventListener('click', close);
+  window.addEventListener('keydown', function(e){ if(e.key==='Escape') close(); });
+})();
+
+// ── real site chrome (P2): fetch the build-emitted partial, inject same-origin ──
+function fetchChrome(){
+  fetch('/partials/site-chrome.html')
+    .then(function(r){ if(!r.ok) throw new Error('no partial'); return r.text(); })
+    .then(function(html){
+      var doc = new DOMParser().parseFromString(html, 'text/html');
+      var head = doc.querySelector('#cx-site-head');
+      if (head && head.content){
+        // Clone links/styles directly, but RE-CREATE <script> elements so they actually
+        // execute (cloned/template scripts do not run) — this is what wires up the site
+        // style picker (cxSetSiteTheme) and Bootstrap on /ui.
+        var kids = head.content.childNodes;
+        for (var i=0;i<kids.length;i++){
+          var n = kids[i];
+          if (n.nodeType===1 && n.tagName==='SCRIPT'){
+            var s = document.createElement('script');
+            if (n.src){ s.src = n.src; } else { s.textContent = n.textContent; }
+            document.head.appendChild(s);
+          } else {
+            document.head.appendChild(n.cloneNode(true));
+          }
+        }
+      }
+      var nav = doc.querySelector('#cx-site-navbar');
+      var foot = doc.querySelector('#cx-site-footer');
+      if (nav){ document.getElementById('site-nav').innerHTML = nav.innerHTML; }
+      if (foot){ document.getElementById('site-foot').innerHTML = foot.innerHTML; }
+      colHeights();  // injected chrome shifts the layout's top offset
+    })
+    .catch(function(){ /* offline / local dev: keep the page's own minimal header */ });
 }
 
-/**
- * Render (or re-render) a CanvasXpress chart in the preview area.
- * Follows the same pattern as CanvasXpress.callbackLLM in canvasXpress.init.js:
- *   1. Destroy any existing instance.
- *   2. Recreate the canvas element.
- *   3. Instantiate new CanvasXpress({renderTo, data, config}).
- */
-function renderPreview(config, rawData) {
-  var previewEl = document.getElementById('preview');
-  var wrapEl    = document.getElementById('cx-preview-wrap');
-  if (!config || !config.graphType) { previewEl.style.display = 'none'; return; }
-  previewEl.style.display = 'block';
-  // Destroy previous instance and reset canvas
-  if (_cxPreviewInstance) {
-    try { _cxPreviewInstance.destroy('cx-preview'); } catch(e){}
-    _cxPreviewInstance = null;
-  }
-  wrapEl.innerHTML = '<canvas id="cx-preview" width="1030" height="440"></canvas>';
-  var cxData = buildCxData(rawData);
-  var cfg    = Object.assign({}, config);
-  try {
-    var initObj = { renderTo: 'cx-preview', config: cfg };
-    if (cxData) { initObj.data = cxData; }
-    _cxPreviewInstance = new CanvasXpress(initObj);
-  } catch(e) {
-    wrapEl.innerHTML = '<p style="color:#c0392b;font-size:.85rem;padding:8px">Preview error: ' + e.message + '</p>';
-  }
-}
+// ── boot ─────────────────────────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', function(){
+  fetchChrome();
+  renderInstall();
+  fetch(BASE + '/tools')
+    .then(function(r){ return r.json(); })
+    .then(function(j){
+      TOOLS = (j && j.tools) || [];
+      TOOLS.forEach(function(t){ TOOL_BY_NAME[t.name]=t; });
+      renderList();
+      var hash = (location.hash||'').replace(/^#/,'');
+      if (hash && TOOL_BY_NAME[hash]){ select(hash); }
+      else if (TOOL_BY_NAME[CURATED.create]) { select(CURATED.create); }
+    })
+    .catch(function(err){
+      document.getElementById('cx-panel').innerHTML='<p class="err">Could not load tools from /tools: '+esc(err.message)+'</p>';
+    });
+});
 </script>
 </body>
 </html>
@@ -8001,6 +8275,80 @@ async def rest_feedback_export(request: Request) -> Response:
 
     rows = _call_log.export(tool=tool_filter, rated_only=rated_only, limit=limit)
     return JSONResponse({"count": len(rows), "rows": rows})
+
+
+def _jsonable_tool_result(result) -> object:
+    """Normalize a FastMCP ToolResult to plain JSON for a REST response.
+
+    Prefers the tool's structured output (``structured_content`` / ``data``); when a
+    tool returns only content blocks, join their text and parse it as JSON when it is
+    JSON, else return the raw text. Mirrors how the per-tool REST bridges serialize
+    tool output.
+    """
+    structured = getattr(result, "structured_content", None)
+    if structured is not None:
+        return structured
+    data = getattr(result, "data", None)
+    if data is not None:
+        return data
+    blocks = getattr(result, "content", None) or []
+    texts = [getattr(b, "text", "") for b in blocks if getattr(b, "type", "") == "text"]
+    joined = "".join(texts)
+    if not joined:
+        return None
+    try:
+        return json.loads(joined)
+    except Exception:  # noqa: BLE001
+        return joined
+
+
+@mcp.custom_route("/tools", methods=["GET", "OPTIONS"])
+async def rest_tools(request: Request) -> Response:
+    """List every registered (enabled) tool with its full protocol schema.
+
+    Read-only metadata (names + descriptions + inputSchema, no secrets) so the
+    schema-driven /ui can render a form for every tool with zero per-tool code.
+    Disabled tools (CX_DISABLED_TOOLS) are already omitted by list_tools().
+    """
+    cors = _figure_cors()
+    if request.method == "OPTIONS":
+        return Response(status_code=204, headers=cors)
+    tools = await mcp.list_tools()
+    out = []
+    for t in tools:
+        mt = t.to_mcp_tool()  # protocol shape: name, description, inputSchema, annotations, title
+        d = mt.model_dump(by_alias=True, exclude_none=True)
+        d["meta"] = t.meta or {}  # category / app-visibility hints the UI groups by
+        d["tags"] = sorted(t.tags or [])
+        out.append(d)
+    return JSONResponse({"tools": out, "count": len(out)}, headers=cors)
+
+
+@mcp.custom_route("/call/{tool}", methods=["POST", "OPTIONS"])
+async def rest_call(request: Request) -> Response:
+    """Invoke any registered tool by name with a JSON object of arguments.
+
+    Generic dispatch so the UI needs no per-tool code. Execution is gated by the
+    same process-wide bearer-token middleware as the other REST bridges (this path
+    is not in AUTH_EXEMPT_PATHS); /tools (metadata) is exempt.
+    """
+    cors = _figure_cors()
+    if request.method == "OPTIONS":
+        return Response(status_code=204, headers=cors)
+    name = request.path_params.get("tool", "")
+    if await mcp.get_tool(name) is None:  # unknown or disabled
+        return JSONResponse({"error": "unknown tool: %s" % name}, status_code=404, headers=cors)
+    try:
+        args = await request.json()
+        if not isinstance(args, dict):
+            raise ValueError("body must be a JSON object of arguments")
+    except Exception as exc:  # noqa: BLE001
+        return JSONResponse({"error": "bad request body: %s" % exc}, status_code=400, headers=cors)
+    try:
+        result = await mcp.call_tool(name, args)
+    except Exception as exc:  # noqa: BLE001 — surface the reason, never an internal stack trace
+        return JSONResponse({"error": str(exc)}, status_code=422, headers=cors)
+    return JSONResponse({"tool": name, "result": _jsonable_tool_result(result)}, headers=cors)
 
 
 @mcp.custom_route("/ui", methods=["GET"])

@@ -3,12 +3,19 @@
   "name": "org.canvasxpress/mcp",
   "title": "CanvasXpress",
   "description": "Interactive CanvasXpress charts from plain English: scientific catalog, client-side rendering",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "repository": {
     "url": "https://github.com/neuhausi/canvasxpress-mcp",
     "source": "github"
   },
   "websiteUrl": "https://canvasxpress.org/mcp",
+  "icons": [
+    {
+      "src": "https://canvasxpress.org/favicon.png",
+      "mimeType": "image/png",
+      "sizes": ["64x64"]
+    }
+  ],
   "remotes": [
     {
       "type": "streamable-http",

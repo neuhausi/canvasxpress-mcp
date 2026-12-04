@@ -322,6 +322,29 @@ VirtualHost include directory. The `ProxyPass / !` line **must be last**.
     ProxyPass http://127.0.0.1:8100/mcp
     ProxyPassReverse http://127.0.0.1:8100/mcp
 </Location>
+
+# --- Schema-driven Web UI (the only three blocks new tools ever need) ---------
+# The browser UI at /ui is self-describing: it discovers every tool from GET
+# /tools and invokes any tool via POST /call/{tool}. These three subtrees cover
+# the whole UI, so adding a tool needs NO new <Location> block — contrast the
+# per-endpoint legacy GET bridges below, which can be collapsed over time.
+<Location /ui>
+    PassengerEnabled Off
+    ProxyPass http://127.0.0.1:8100/ui
+    ProxyPassReverse http://127.0.0.1:8100/ui
+</Location>
+<Location /tools>
+    PassengerEnabled Off
+    ProxyPass http://127.0.0.1:8100/tools
+    ProxyPassReverse http://127.0.0.1:8100/tools
+</Location>
+<Location /call>
+    PassengerEnabled Off
+    ProxyPass http://127.0.0.1:8100/call
+    ProxyPassReverse http://127.0.0.1:8100/call
+</Location>
+
+# --- Legacy per-endpoint GET bridges (kept for backward compatibility) --------
 <Location /generate>
     PassengerEnabled Off
     ProxyPass http://127.0.0.1:8100/generate
@@ -381,11 +404,6 @@ VirtualHost include directory. The `ProxyPass / !` line **must be last**.
     PassengerEnabled Off
     ProxyPass http://127.0.0.1:8100/feedback
     ProxyPassReverse http://127.0.0.1:8100/feedback
-</Location>
-<Location /ui>
-    PassengerEnabled Off
-    ProxyPass http://127.0.0.1:8100/ui
-    ProxyPassReverse http://127.0.0.1:8100/ui
 </Location>
 <Location /favicon.ico>
     PassengerEnabled Off
@@ -426,6 +444,29 @@ cat > /etc/apache2/conf.d/userdata/ssl/2_4/canvasxpress/canvasxpress.org/mcp-pro
     ProxyPass http://127.0.0.1:8100/mcp
     ProxyPassReverse http://127.0.0.1:8100/mcp
 </Location>
+
+# --- Schema-driven Web UI (the only three blocks new tools ever need) ---------
+# The browser UI at /ui is self-describing: it discovers every tool from GET
+# /tools and invokes any tool via POST /call/{tool}. These three subtrees cover
+# the whole UI, so adding a tool needs NO new <Location> block — contrast the
+# per-endpoint legacy GET bridges below, which can be collapsed over time.
+<Location /ui>
+    PassengerEnabled Off
+    ProxyPass http://127.0.0.1:8100/ui
+    ProxyPassReverse http://127.0.0.1:8100/ui
+</Location>
+<Location /tools>
+    PassengerEnabled Off
+    ProxyPass http://127.0.0.1:8100/tools
+    ProxyPassReverse http://127.0.0.1:8100/tools
+</Location>
+<Location /call>
+    PassengerEnabled Off
+    ProxyPass http://127.0.0.1:8100/call
+    ProxyPassReverse http://127.0.0.1:8100/call
+</Location>
+
+# --- Legacy per-endpoint GET bridges (kept for backward compatibility) --------
 <Location /generate>
     PassengerEnabled Off
     ProxyPass http://127.0.0.1:8100/generate
@@ -485,11 +526,6 @@ cat > /etc/apache2/conf.d/userdata/ssl/2_4/canvasxpress/canvasxpress.org/mcp-pro
     PassengerEnabled Off
     ProxyPass http://127.0.0.1:8100/feedback
     ProxyPassReverse http://127.0.0.1:8100/feedback
-</Location>
-<Location /ui>
-    PassengerEnabled Off
-    ProxyPass http://127.0.0.1:8100/ui
-    ProxyPassReverse http://127.0.0.1:8100/ui
 </Location>
 <Location /favicon.ico>
     PassengerEnabled Off
