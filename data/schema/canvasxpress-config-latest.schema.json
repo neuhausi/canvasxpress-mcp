@@ -3,7 +3,7 @@
   "$id": "https://canvasxpress.org/schema/canvasxpress-config-latest.schema.json",
   "title": "CanvasXpress configuration",
   "description": "Machine-generated schema for the CanvasXpress config object. Generated from CanvasXpress.doc (the engine's internal parameter registry) — do not hand-edit; re-run tools/schema/generate-config-schema.js.",
-  "x-cx-version": "75.8",
+  "x-cx-version": "75.9",
   "type": "object",
   "additionalProperties": true,
   "properties": {
@@ -21489,6 +21489,20 @@
       "x-cx-false-disables": true,
       "x-cx-category": "Shapes",
       "x-cx-nl": "Set the plot style to {_option_}"
+    },
+    "plugins": {
+      "type": [
+        "array",
+        "boolean",
+        "string",
+        "number"
+      ],
+      "description": "List of plugin names or same-origin URLs to auto-load and enable",
+      "default": [],
+      "x-cx-false-disables": true,
+      "x-cx-scalar-autowrap": true,
+      "x-cx-category": "Plugin",
+      "x-cx-nl": "Set the plugins to {_array_}"
     },
     "preScaleNetwork": {
       "type": "boolean",
