@@ -47,12 +47,12 @@ publishes a finished spec as a shareable page (ask the user before publishing).
 - `get_minimal_parameters` — the minimal required config for a graph type.
 - `explain_canvasxpress_r` / `explain_canvasxpress_ggplot` /
   `explain_canvasxpress_dashboards` — guides for R, ggplot2 conversion, and the
-  dashboards npm package, when the user wants code for their own app.
+  dashboards package, when the user wants code for their own app.
 
 ## Notes
 
 - No account or API key is needed; the server is public.
 - Chart descriptions and any data passed to the tools are sent to the CanvasXpress
-  server to generate the config (see https://www.canvasxpress.org/privacy.html).
+  server to generate the config; see the privacy policy linked from the plugin listing.
 - Keep pasted datasets reasonably sized; for large files prefer passing a link via
   `suggest_canvasxpress_dashboard`'s `url` parameter.
