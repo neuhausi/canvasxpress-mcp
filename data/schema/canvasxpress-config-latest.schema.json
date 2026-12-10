@@ -3,7 +3,7 @@
   "$id": "https://canvasxpress.org/schema/canvasxpress-config-latest.schema.json",
   "title": "CanvasXpress configuration",
   "description": "Machine-generated schema for the CanvasXpress config object. Generated from CanvasXpress.doc (the engine's internal parameter registry) — do not hand-edit; re-run tools/schema/generate-config-schema.js.",
-  "x-cx-version": "76.4",
+  "x-cx-version": "76.5",
   "type": "object",
   "additionalProperties": true,
   "properties": {
@@ -9385,6 +9385,13 @@
       "default": false,
       "x-cx-category": "Events",
       "x-cx-nl": "{Disable|Do Not Disable} mousemove and mouseup in the document"
+    },
+    "disableDoubleClickCustomizer": {
+      "type": "boolean",
+      "description": "Flag to disable opening the customizer when double clicking on an empty area of the canvas. Any user-defined dblclick event still fires",
+      "default": false,
+      "x-cx-category": "Events",
+      "x-cx-nl": "{Disable|Do Not Disable} opening the customizer when double clicking on an empty area of the canvas"
     },
     "disableDrag": {
       "type": "boolean",
