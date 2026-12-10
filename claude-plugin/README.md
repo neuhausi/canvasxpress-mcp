@@ -1,39 +1,29 @@
 # CanvasXpress plugin for Claude
 
 Interactive scientific charts and dashboards from plain English, powered by
-[CanvasXpress](https://www.canvasxpress.org) — a mature open JavaScript charting library
-built for scientific and bioinformatics data, with 60+ chart types: heatmaps with
-dendrograms, volcano and PCA plots, Kaplan-Meier survival curves, violin/box plots,
-networks, genome browsers, choropleth and cartogram maps, Sankey diagrams, and more.
+[CanvasXpress](https://www.canvasxpress.org), a mature open JavaScript charting library
+built for scientific and bioinformatics data. It covers more than 60 chart types:
+heatmaps with dendrograms, volcano and PCA plots, Kaplan-Meier survival curves, violin
+and box plots, networks, genome browsers, choropleth and cartogram maps, Sankey
+diagrams, and more.
 
 ## What this plugin contains
 
-- **A remote MCP connector** (`.mcp.json`) pointing at the hosted CanvasXpress MCP server
-  at `https://www.canvasxpress.org/mcp`. The server turns natural-language descriptions
-  into validated CanvasXpress JSON configs, renders live interactive chart views in chat
-  (MCP Apps), builds multi-panel linked dashboards from a dataset or a CSV/TSV link, and
-  answers parameter/documentation lookups. No account, sign-up, or API key is required.
-- **One skill** (`skills/canvasxpress-charts/`) that guides Claude through the intended
-  tool flow: pick a chart type, generate, modify, validate, render, and when to use the
-  Kaplan-Meier, map, and dashboard tools.
+- **The CanvasXpress connector**, a hosted remote server. It turns plain-English
+  descriptions into validated CanvasXpress chart configurations, shows live interactive
+  charts in the conversation, builds linked multi-panel dashboards from a dataset or a
+  link to a table, and answers questions about chart parameters.
+- **One skill**, canvasxpress-charts, that guides Claude through the intended tool flow:
+  pick a chart type, generate, modify, validate and render, and when to use the
+  Kaplan-Meier, map and dashboard tools.
 
-## What it runs, sends, and fetches
+## What it sends
 
-This plugin contains **no scripts, hooks, commands, or local executables** — only the
-remote server reference and a Markdown skill. When Claude calls the connector's tools,
-the chart description and any tabular data you provide (pasted rows, or a file link you
-ask it to read) are sent over HTTPS to the CanvasXpress server to generate or validate
-the config; see the [privacy policy](https://www.canvasxpress.org/privacy.html) for
-logging and retention details (tool-call logs are deleted after at most 90 days). The
-server applies a per-address rate limit.
-
-## Install
-
-In Claude Code (2.1.275 or later):
-
-```
-/plugin install canvasxpress --marketplace neuhausi/canvasxpress-mcp
-```
+The plugin is a connector reference and one Markdown skill; nothing runs on your
+computer. When Claude calls the connector's tools, the chart description and any table
+you provide are sent to the CanvasXpress server to build or check the chart. The
+[privacy policy](https://www.canvasxpress.org/privacy.html) describes logging and
+retention: tool-call logs are deleted after at most 90 days.
 
 ## Usage
 
@@ -41,12 +31,12 @@ Ask Claude for a chart or dashboard in plain English:
 
 - "Clustered heatmap of 40 genes by 12 samples with RdBu colors and dendrograms on both axes"
 - "Kaplan-Meier survival curve comparing two treatment arms with a risk table"
-- "Suggest a dashboard from https://raw.githubusercontent.com/mwaskom/seaborn-data/master/penguins.csv"
+- "Suggest a dashboard from the penguins dataset"
 - "Choropleth map of the US colored by rate per state"
 
 ## Links
 
-- Documentation: https://github.com/neuhausi/canvasxpress-mcp
-- Website: https://www.canvasxpress.org
-- Support: https://www.canvasxpress.org/contact.html
+- [Website](https://www.canvasxpress.org)
+- [Source](https://github.com/neuhausi/canvasxpress-mcp)
+- [Support](https://www.canvasxpress.org/contact.html)
 - License: MIT

@@ -26,13 +26,13 @@ hallucinated parameters.
    instruction — it preserves everything else.
 5. **Validate / render**: `validate_canvasxpress_config` lints a config against the
    published schema; `render_canvasxpress_config` returns a PNG rendered by the real
-   engine in headless Chromium (useful when no interactive view is available).
+   engine in a headless browser (useful when no interactive view is available).
 
 ## Dashboards
 
 For any multi-chart dashboard request, call `suggest_canvasxpress_dashboard` — ONE call,
 and the data goes IN the call: pass the dataset, or `url` with any link to a CSV/TSV file
-(GitHub, Dropbox, Google Drive/Sheets, S3 links are accepted as-is). It returns a complete
+(shared links from common file-hosting services are accepted as-is). It returns a complete
 linked dashboard (KPI cards, filters, cross-filtered panels). Use
 `compose_canvasxpress_dashboard` only to hand-pick specific charts or mix datasets, and
 `validate_dashboard_spec` to check a hand-edited spec. `publish_canvasxpress_dashboard`
@@ -47,12 +47,12 @@ publishes a finished spec as a shareable page (ask the user before publishing).
 - `get_minimal_parameters` — the minimal required config for a graph type.
 - `explain_canvasxpress_r` / `explain_canvasxpress_ggplot` /
   `explain_canvasxpress_dashboards` — guides for R, ggplot2 conversion, and the
-  dashboards npm package, when the user wants code for their own app.
+  CanvasXpress dashboards library, when the user wants code for their own app.
 
 ## Notes
 
-- No account or API key is needed; the server is public.
+- The connector is public and needs no sign-up.
 - Chart descriptions and any data passed to the tools are sent to the CanvasXpress
-  server to generate the config (see https://www.canvasxpress.org/privacy.html).
+  server to generate the config, as described in the plugin's privacy policy.
 - Keep pasted datasets reasonably sized; for large files prefer passing a link via
   `suggest_canvasxpress_dashboard`'s `url` parameter.
