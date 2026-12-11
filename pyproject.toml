@@ -4,8 +4,9 @@
 #
 # The modules are flat (src/server.py, src/cx_knowledge.py, ...) and resolve data/
 # relative to the checkout, so install EDITABLE from a clone (pip install -e .).
-# Floors are the versions the test suite runs against. fastmcp 3.2.3 (pinned in requirements.txt)
-# and 3.3.1 both pass the suite and scripts/verify_live.py; 4.x is not yet supported.
+# Floors are the versions the test suite runs against. fastmcp 3.2.3, 3.3.1 and 3.4.x (3.4.13
+# pinned in requirements.txt) all pass the suite and the live client/server round-trip. The
+# >=3.4.10 floor clears GHSA-7xgj-8392-5q4r (present in <=3.4.9). 4.x is not yet supported.
 
 [build-system]
 requires = ["setuptools>=68"]
@@ -19,7 +20,7 @@ readme = "README.md"
 license = { file = "LICENSE" }
 requires-python = ">=3.10"
 dependencies = [
-  "fastmcp>=3.2.3,<3.4",
+  "fastmcp>=3.4.10,<3.5",
   "starlette>=1.0.0",
   "uvicorn>=0.44.0",
   "jsonschema>=4.26.0",
