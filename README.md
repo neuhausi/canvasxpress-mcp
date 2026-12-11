@@ -1,5 +1,7 @@
 # CanvasXpress MCP Server
 
+[![security audit](https://github.com/neuhausi/canvasxpress-mcp/actions/workflows/audit.yml/badge.svg)](https://github.com/neuhausi/canvasxpress-mcp/actions/workflows/audit.yml)
+
 Natural language → CanvasXpress JSON configs, served over HTTP on port 8100.
 
 Describe a chart in plain English. Get back a ready-to-use CanvasXpress JSON config
