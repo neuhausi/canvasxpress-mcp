@@ -1,7 +1,7 @@
 {
   "name": "canvasxpress",
   "displayName": "CanvasXpress",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Interactive scientific charts and dashboards from plain English. Bundles the CanvasXpress remote MCP connector (60+ chart types: heatmaps, volcano/PCA plots, Kaplan-Meier survival curves, maps, networks, dashboards) with a skill that guides chart generation, validation, and rendering.",
   "author": {
     "name": "Isaac Neuhaus",
