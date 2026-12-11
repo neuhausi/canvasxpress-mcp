@@ -59,7 +59,7 @@ kernels==0.19.1
 keyring==25.7.0
 markdown-it-py==4.3.0
 markupsafe==3.0.4
-mcp==1.30.0
+mcp==2.3.0
 mdurl==0.1.2
 more-itertools==11.2.1
 mpmath==1.3.0
