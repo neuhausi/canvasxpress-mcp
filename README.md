@@ -21,6 +21,13 @@ Anthropic and OpenAI endpoints, and **Google Gemini**. The key lives on this ser
 browser client only knows `llmServiceURL`, and a page can block outbound inference entirely with
 `<meta name="canvasxpress-llm-outbound" content="off">`.
 
+> **How answers are generated (disclosure):** This server passes your request to a large language
+> model, which writes the CanvasXpress config. The public hosted instance at
+> `www.canvasxpress.org/mcp` uses **Anthropic's Claude, run by Anthropic** (via the Anthropic API);
+> your description and any data you pass are sent to that model. Chart *rendering* is deterministic,
+> performed by the CanvasXpress engine itself — no model generates images, video, or audio.
+> Self-hosted deployments may configure a different backend (see [LLM providers](#llm-providers)).
+
 ---
 
 ## How it works
