@@ -3,7 +3,7 @@
   "$id": "https://canvasxpress.org/schema/canvasxpress-config-latest.schema.json",
   "title": "CanvasXpress configuration",
   "description": "Machine-generated schema for the CanvasXpress config object. Generated from CanvasXpress.doc (the engine's internal parameter registry) — do not hand-edit; re-run tools/schema/generate-config-schema.js.",
-  "x-cx-version": "76.7",
+  "x-cx-version": "76.8",
   "type": "object",
   "additionalProperties": true,
   "properties": {
@@ -142,6 +142,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -166,6 +167,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -387,6 +389,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -411,6 +414,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -469,6 +473,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -493,6 +498,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -612,6 +618,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -636,6 +643,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -687,6 +695,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -711,6 +720,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -766,6 +776,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -790,6 +801,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -841,6 +853,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -865,6 +878,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -3222,6 +3236,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -3246,6 +3261,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -3301,6 +3317,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -3325,6 +3342,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -3394,6 +3412,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -3418,6 +3437,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -3476,6 +3496,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -3500,6 +3521,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -3586,6 +3608,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -3610,6 +3633,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -4062,6 +4086,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -4086,6 +4111,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -4206,6 +4232,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -4230,6 +4257,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -4286,6 +4314,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -4310,6 +4339,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -4361,6 +4391,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -4385,6 +4416,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -4436,6 +4468,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -4460,6 +4493,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -4515,6 +4549,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -4539,6 +4574,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -4594,6 +4630,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -4618,6 +4655,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -5662,6 +5700,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -5686,6 +5725,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -7047,6 +7087,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -7071,6 +7112,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -7132,6 +7174,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -7156,6 +7199,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -7212,6 +7256,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -7236,6 +7281,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -7291,6 +7337,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -7315,6 +7362,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -7377,6 +7425,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -7401,6 +7450,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -7456,6 +7506,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -7480,6 +7531,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -7535,6 +7587,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -7559,6 +7612,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -7614,6 +7668,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -7638,6 +7693,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -7723,6 +7779,55 @@
       "default": false,
       "x-cx-category": "Plot Area",
       "x-cx-nl": "{Hide|Do Not Hide} a data value label that does not fit inside its stacked bar segment (showDataValues in Stacked graphs), instead of drawing it over the neighbouring segments",
+      "x-cx-graphtypes": [
+        "Area",
+        "AreaLine",
+        "Bar",
+        "BarLine",
+        "Boxplot",
+        "Bullet",
+        "Cleveland",
+        "DotLine",
+        "Dotplot",
+        "Dumbbell",
+        "Gantt",
+        "Heatmap",
+        "Line",
+        "Lollipop",
+        "Meter",
+        "ParallelCoordinates",
+        "OptionsWall",
+        "Pareto",
+        "Stacked",
+        "StackedLine",
+        "StackedPercent",
+        "StackedPercentLine",
+        "TagCloud",
+        "Tornado",
+        "Tree",
+        "TreeBracket",
+        "Treemap",
+        "Upset",
+        "Violin",
+        "Waterfall",
+        "WordCloud"
+      ]
+    },
+    "dataValuesPointPosition": {
+      "type": [
+        "string",
+        "boolean"
+      ],
+      "description": "Position for the data values drawn on point marks (lollipop, dotplot, scatter, sina). \"center\" (default) prints the value inside the dot; \"outside\" places it just past the dot, away from the baseline (to the right of a positive horizontal dot, above a positive vertical one)",
+      "default": "center",
+      "enum": [
+        "center",
+        "outside",
+        false
+      ],
+      "x-cx-false-disables": true,
+      "x-cx-category": "Plot Area",
+      "x-cx-nl": "Set the data values point position to {_option_}",
       "x-cx-graphtypes": [
         "Area",
         "AreaLine",
@@ -9538,6 +9643,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -9562,6 +9668,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -9699,6 +9806,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -9723,6 +9831,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -9781,6 +9890,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -9805,6 +9915,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -9946,6 +10057,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -9970,6 +10082,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -10026,6 +10139,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -10050,6 +10164,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -10105,6 +10220,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -10129,6 +10245,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -10190,6 +10307,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -10214,6 +10332,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -10269,6 +10388,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -10293,6 +10413,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -11887,6 +12008,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -11912,6 +12034,7 @@
         "Violin",
         "Volcano",
         "Venn",
+        "Waffle",
         "Waterfall",
         "WordCloud",
         "StripPlot",
@@ -11973,6 +12096,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -11997,6 +12121,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -12090,6 +12215,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -12114,6 +12240,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -12172,6 +12299,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -12196,6 +12324,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -13058,6 +13187,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -13082,6 +13212,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -13140,6 +13271,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -13164,6 +13296,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -14236,6 +14369,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -14260,6 +14394,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -14648,6 +14783,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -14672,6 +14808,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -14753,6 +14890,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -14777,6 +14915,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -16387,6 +16526,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -16411,6 +16551,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -16535,6 +16676,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -16559,6 +16701,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -17869,6 +18012,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -17893,6 +18037,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -18078,6 +18223,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -18102,6 +18248,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -18179,6 +18326,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -18203,6 +18351,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -18522,6 +18671,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -18546,6 +18696,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -18601,6 +18752,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -18625,6 +18777,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -18714,6 +18867,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -18738,6 +18892,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -19436,6 +19591,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -19460,6 +19616,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -20003,6 +20160,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -20027,6 +20185,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -20082,6 +20241,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -20106,6 +20266,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -20776,6 +20937,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -20800,6 +20962,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -20855,6 +21018,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -20879,6 +21043,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -20946,6 +21111,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -20970,6 +21136,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -21128,6 +21295,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -21152,6 +21320,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -21346,6 +21515,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -21370,6 +21540,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -22512,6 +22683,73 @@
         "Circular"
       ]
     },
+    "radialBarHoleRatio": {
+      "type": [
+        "number",
+        "boolean"
+      ],
+      "description": "Radius of the empty centre of a radial bar graph, as a fraction of the outer radius (0 = no hole)",
+      "default": 0.24,
+      "x-cx-false-disables": true,
+      "x-cx-category": "Radial Bar Graphs",
+      "x-cx-nl": "Set the radial bar hole ratio to {_float_}",
+      "x-cx-graphtypes": [
+        "RadialBar"
+      ]
+    },
+    "radialBarRingGap": {
+      "type": [
+        "number",
+        "boolean"
+      ],
+      "description": "Gap between neighbouring rings in radial bar graphs, as a fraction of the ring width (0 = rings touch)",
+      "default": 0.3,
+      "x-cx-false-disables": true,
+      "x-cx-category": "Radial Bar Graphs",
+      "x-cx-nl": "Set the radial bar ring gap to {_float_}",
+      "x-cx-graphtypes": [
+        "RadialBar"
+      ]
+    },
+    "radialBarShowValues": {
+      "type": "boolean",
+      "description": "Flag to draw each value as a label just past the end of its arc in radial bar graphs",
+      "default": true,
+      "x-cx-category": "Radial Bar Graphs",
+      "x-cx-nl": "{Draw|Do Not Draw} each value as a label just past the end of its arc in radial bar graphs",
+      "x-cx-graphtypes": [
+        "RadialBar"
+      ]
+    },
+    "radialBarTrackColor": {
+      "type": [
+        "string",
+        "boolean"
+      ],
+      "format": "cx-color",
+      "description": "Color for the the full-ring track drawn behind each arc in radial bar graphs",
+      "default": "rgb(229,232,236)",
+      "x-cx-false-disables": true,
+      "x-cx-category": "Radial Bar Graphs",
+      "x-cx-nl": "Color the radial bar track {_color_}",
+      "x-cx-graphtypes": [
+        "RadialBar"
+      ]
+    },
+    "radialBarValueSuffix": {
+      "type": [
+        "string",
+        "boolean"
+      ],
+      "description": "Text appended to each value label in radial bar graphs (for example \"%\")",
+      "default": false,
+      "x-cx-false-disables": true,
+      "x-cx-category": "Radial Bar Graphs",
+      "x-cx-nl": "Set the radial bar value suffix to {_string_}",
+      "x-cx-graphtypes": [
+        "RadialBar"
+      ]
+    },
     "randomMethod": {
       "type": [
         "string",
@@ -22678,6 +22916,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -22702,6 +22941,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -22757,6 +22997,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -22781,6 +23022,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -22836,6 +23078,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -22860,6 +23103,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -22918,6 +23162,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -22942,6 +23187,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -23137,6 +23383,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -23161,6 +23408,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -23221,6 +23469,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -23245,6 +23494,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -23303,6 +23553,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -23327,6 +23578,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -25345,6 +25597,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -25369,6 +25622,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -25424,6 +25678,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -25448,6 +25703,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -25566,6 +25822,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -25590,6 +25847,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -25645,6 +25903,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -25669,6 +25928,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -25773,6 +26033,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -25797,6 +26058,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -25886,6 +26148,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -25910,6 +26173,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -26092,6 +26356,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -26116,6 +26381,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -26167,6 +26433,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -26191,6 +26458,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -26246,6 +26514,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -26270,6 +26539,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -26338,6 +26608,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -26362,6 +26633,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -26417,6 +26689,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -26441,6 +26714,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -26496,6 +26770,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -26520,6 +26795,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -27117,6 +27393,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -27141,6 +27418,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -27881,6 +28159,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -27905,6 +28184,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -28433,6 +28713,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -28457,6 +28738,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -28593,6 +28875,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -28617,6 +28900,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -28668,6 +28952,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -28692,6 +28977,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -28747,6 +29033,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -28771,6 +29058,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -28840,6 +29128,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -28864,6 +29153,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -28922,6 +29212,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -28946,6 +29237,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -29029,6 +29321,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -29053,6 +29346,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -29305,6 +29599,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -29329,6 +29624,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -29380,6 +29676,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -29404,6 +29701,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -29455,6 +29753,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -29479,6 +29778,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -29530,6 +29830,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -29554,6 +29855,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -29605,6 +29907,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -29629,6 +29932,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -29684,6 +29988,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -29708,6 +30013,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -29759,6 +30065,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -29783,6 +30090,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -29834,6 +30142,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -29858,6 +30167,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -30018,6 +30328,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -30042,6 +30353,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -30103,6 +30415,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -30127,6 +30440,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -30183,6 +30497,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -30207,6 +30522,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -30262,6 +30578,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -30286,6 +30603,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -30348,6 +30666,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -30372,6 +30691,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -30427,6 +30747,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -30451,6 +30772,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -30506,6 +30828,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -30530,6 +30853,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -30581,6 +30905,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -30605,6 +30930,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -30660,6 +30986,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -30684,6 +31011,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -30735,6 +31063,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -30759,6 +31088,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -30814,6 +31144,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -30838,6 +31169,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -30899,6 +31231,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -30923,6 +31256,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -30984,6 +31318,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -31008,6 +31343,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -31064,6 +31400,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -31088,6 +31425,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -31143,6 +31481,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -31167,6 +31506,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -31229,6 +31569,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -31253,6 +31594,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -31327,6 +31669,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -31351,6 +31694,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -31406,6 +31750,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -31430,6 +31775,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -31485,6 +31831,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -31509,6 +31856,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -31560,6 +31908,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -31584,6 +31933,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -31635,6 +31985,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -31659,6 +32010,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -31717,6 +32069,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -31741,6 +32094,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -31801,6 +32155,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -31825,6 +32180,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -31876,6 +32232,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -31900,6 +32257,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -31960,6 +32318,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -31984,6 +32343,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -32265,6 +32625,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -32289,6 +32650,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -32349,6 +32711,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -32373,6 +32736,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -32600,6 +32964,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -32624,6 +32989,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -32682,6 +33048,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -32706,6 +33073,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -32764,6 +33132,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -32788,6 +33157,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -32846,6 +33216,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -32870,6 +33241,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -33274,6 +33646,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -33298,6 +33671,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -33713,6 +34087,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -33737,6 +34112,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -34367,6 +34743,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -34391,6 +34768,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -34463,6 +34841,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -34487,6 +34866,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -34636,6 +35016,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -34660,6 +35041,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -34893,6 +35275,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -34917,6 +35300,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -35452,6 +35836,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -35476,6 +35861,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -35527,6 +35913,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -35551,6 +35938,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -35606,6 +35994,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -35630,6 +36019,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -35681,6 +36071,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -35705,6 +36096,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -35865,6 +36257,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -35889,6 +36282,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -35950,6 +36344,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -35974,6 +36369,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -36030,6 +36426,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -36054,6 +36451,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -36109,6 +36507,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -36133,6 +36532,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -36195,6 +36595,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -36219,6 +36620,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -36274,6 +36676,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -36298,6 +36701,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -36353,6 +36757,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -36377,6 +36782,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -36428,6 +36834,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -36452,6 +36859,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -36507,6 +36915,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -36531,6 +36940,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -36586,6 +36996,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -36610,6 +37021,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -36671,6 +37083,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -36695,6 +37108,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -36756,6 +37170,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -36780,6 +37195,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -36836,6 +37252,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -36860,6 +37277,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -36915,6 +37333,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -36939,6 +37358,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -37001,6 +37421,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -37025,6 +37446,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -37099,6 +37521,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -37123,6 +37546,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -37178,6 +37602,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -37202,6 +37627,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -37257,6 +37683,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -37281,6 +37708,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -37917,6 +38345,108 @@
         "Waterfall"
       ]
     },
+    "waffleCellGap": {
+      "type": [
+        "number",
+        "boolean"
+      ],
+      "description": "Gap between neighbouring cells in waffle graphs, as a fraction of the cell pitch (0 = cells touch)",
+      "default": 0.12,
+      "x-cx-false-disables": true,
+      "x-cx-category": "Waffle Graphs",
+      "x-cx-nl": "Set the waffle cell gap to {_float_}",
+      "x-cx-graphtypes": [
+        "Waffle"
+      ]
+    },
+    "waffleCellShape": {
+      "type": [
+        "string",
+        "boolean"
+      ],
+      "description": "Shape of each cell in waffle graphs; rounded uses roundedPolygonRadius for the corners",
+      "default": "rounded",
+      "enum": [
+        "square",
+        "rounded",
+        "circle",
+        false
+      ],
+      "x-cx-false-disables": true,
+      "x-cx-category": "Waffle Graphs",
+      "x-cx-nl": "Set the waffle cell shape to {_option_}",
+      "x-cx-graphtypes": [
+        "Waffle"
+      ]
+    },
+    "waffleColumns": {
+      "type": [
+        "integer",
+        "boolean"
+      ],
+      "description": "Number of columns of cells in waffle graphs (total cells = rows x columns)",
+      "default": 10,
+      "x-cx-false-disables": true,
+      "x-cx-category": "Waffle Graphs",
+      "x-cx-nl": "Set the waffle columns to {_integer_}",
+      "x-cx-graphtypes": [
+        "Waffle"
+      ]
+    },
+    "waffleDirection": {
+      "type": [
+        "string",
+        "boolean"
+      ],
+      "description": "Whether waffle graphs fill a whole row or a whole column of cells before moving to the next",
+      "default": "rows",
+      "enum": [
+        "rows",
+        "columns",
+        false
+      ],
+      "x-cx-false-disables": true,
+      "x-cx-category": "Waffle Graphs",
+      "x-cx-nl": "Set the waffle direction to {_option_}",
+      "x-cx-graphtypes": [
+        "Waffle"
+      ]
+    },
+    "waffleRows": {
+      "type": [
+        "integer",
+        "boolean"
+      ],
+      "description": "Number of rows of cells in waffle graphs (total cells = rows x columns)",
+      "default": 10,
+      "x-cx-false-disables": true,
+      "x-cx-category": "Waffle Graphs",
+      "x-cx-nl": "Set the waffle rows to {_integer_}",
+      "x-cx-graphtypes": [
+        "Waffle"
+      ]
+    },
+    "waffleStart": {
+      "type": [
+        "string",
+        "boolean"
+      ],
+      "description": "Corner of the grid where waffle graphs start filling cells",
+      "default": "topLeft",
+      "enum": [
+        "topLeft",
+        "topRight",
+        "bottomLeft",
+        "bottomRight",
+        false
+      ],
+      "x-cx-false-disables": true,
+      "x-cx-category": "Waffle Graphs",
+      "x-cx-nl": "Set the waffle start to {_option_}",
+      "x-cx-graphtypes": [
+        "Waffle"
+      ]
+    },
     "waterfallDecreaseColor": {
       "type": [
         "string",
@@ -38013,6 +38543,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -38037,6 +38568,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -38365,6 +38897,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -38389,6 +38922,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -38730,6 +39264,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -38754,6 +39289,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -38812,6 +39348,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -38836,6 +39373,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -38892,6 +39430,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -38916,6 +39455,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -38967,6 +39507,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -38991,6 +39532,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -39042,6 +39584,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -39066,6 +39609,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -39124,6 +39668,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -39148,6 +39693,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -39203,6 +39749,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -39227,6 +39774,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -39282,6 +39830,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -39306,6 +39855,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -39377,6 +39927,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -39401,6 +39952,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -39456,6 +40008,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -39480,6 +40033,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -39531,6 +40085,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -39555,6 +40110,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -39610,6 +40166,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -39634,6 +40191,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -39689,6 +40247,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -39713,6 +40272,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -39769,6 +40329,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -39793,6 +40354,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -39859,6 +40421,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -39883,6 +40446,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -39934,6 +40498,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -39958,6 +40523,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -40013,6 +40579,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -40037,6 +40604,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -40092,6 +40660,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -40116,6 +40685,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -40172,6 +40742,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -40196,6 +40767,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -40262,6 +40834,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -40286,6 +40859,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -40337,6 +40911,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -40361,6 +40936,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -40416,6 +40992,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -40440,6 +41017,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -40495,6 +41073,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -40519,6 +41098,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -40574,6 +41154,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -40598,6 +41179,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -40649,6 +41231,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -40673,6 +41256,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -40729,6 +41313,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -40753,6 +41338,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -40819,6 +41405,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -40843,6 +41430,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -40894,6 +41482,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -40918,6 +41507,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -40973,6 +41563,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -40997,6 +41588,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -41052,6 +41644,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -41076,6 +41669,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -41132,6 +41726,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -41156,6 +41751,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -41222,6 +41818,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -41246,6 +41843,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -41297,6 +41895,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -41321,6 +41920,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -41376,6 +41976,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -41400,6 +42001,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -41455,6 +42057,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -41479,6 +42082,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -41535,6 +42139,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -41559,6 +42164,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -41614,6 +42220,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -41638,6 +42245,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -41704,6 +42312,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -41728,6 +42337,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -41779,6 +42389,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -41803,6 +42414,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -41858,6 +42470,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -41882,6 +42495,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -41937,6 +42551,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -41961,6 +42576,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -42016,6 +42632,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -42040,6 +42657,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -42096,6 +42714,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -42120,6 +42739,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -42175,6 +42795,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -42199,6 +42820,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -42260,6 +42882,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -42284,6 +42907,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -42335,6 +42959,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -42359,6 +42984,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -42417,6 +43043,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -42441,6 +43068,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -42499,6 +43127,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -42523,6 +43152,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -42581,6 +43211,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -42605,6 +43236,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -42656,6 +43288,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -42680,6 +43313,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -42741,6 +43375,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -42765,6 +43400,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -42826,6 +43462,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -42850,6 +43487,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -42906,6 +43544,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -42930,6 +43569,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -42985,6 +43625,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -43009,6 +43650,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -43071,6 +43713,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -43095,6 +43738,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -43150,6 +43794,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -43174,6 +43819,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -43229,6 +43875,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -43253,6 +43900,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -43308,6 +43956,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -43332,6 +43981,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -43390,6 +44040,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -43414,6 +44065,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -43469,6 +44121,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -43493,6 +44146,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -43549,6 +44203,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -43573,6 +44228,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -43628,6 +44284,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -43652,6 +44309,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -43718,6 +44376,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -43742,6 +44401,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -43793,6 +44453,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -43817,6 +44478,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -43872,6 +44534,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -43896,6 +44559,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -43951,6 +44615,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -43975,6 +44640,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -44026,6 +44692,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -44050,6 +44717,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -44105,6 +44773,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -44129,6 +44798,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -44190,6 +44860,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -44214,6 +44885,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -44275,6 +44947,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -44299,6 +44972,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -44355,6 +45029,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -44379,6 +45054,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -44430,6 +45106,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -44454,6 +45131,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -44509,6 +45187,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -44533,6 +45212,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -44595,6 +45275,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -44619,6 +45300,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -44674,6 +45356,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -44698,6 +45381,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -44753,6 +45437,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -44777,6 +45462,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -44832,6 +45518,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -44856,6 +45543,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -44923,6 +45611,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -44947,6 +45636,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -44998,6 +45688,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -45022,6 +45713,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -45073,6 +45765,7 @@
         "QQ",
         "Quantile",
         "Radar",
+        "RadialBar",
         "Ribbon",
         "Ridgeline",
         "Sankey",
@@ -45097,6 +45790,7 @@
         "Upset",
         "Violin",
         "Volcano",
+        "Waffle",
         "Waterfall",
         "WordCloud"
       ]
@@ -48942,6 +49636,7 @@
     "QQ",
     "Quantile",
     "Radar",
+    "RadialBar",
     "Ribbon",
     "Ridgeline",
     "Sankey",
@@ -48967,6 +49662,7 @@
     "Violin",
     "Volcano",
     "Venn",
+    "Waffle",
     "Waterfall",
     "WordCloud",
     "StripPlot",
