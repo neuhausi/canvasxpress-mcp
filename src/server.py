@@ -51,6 +51,8 @@ import cloud_meter
 import asyncio
 import cx_validate
 import cx_migrate
+import cx_seaborn
+import cx_scanpy
 import cx_engine
 import cx_render
 import cx_dashboard
@@ -2014,6 +2016,44 @@ def convert_highcharts_to_canvasxpress(
     options: Annotated[dict, Field(description="A Highcharts `options` object (chart, series, xAxis/yAxis, title, etc.).")],
 ) -> dict:
     return cx_migrate.highcharts_to_canvasxpress(options)
+
+
+@mcp.tool(
+    annotations={"title": "Convert seaborn to CanvasXpress", "readOnlyHint": True,
+                 "destructiveHint": False, "openWorldHint": False},
+    description="Convert a seaborn-style plot into a true CanvasXpress figure — the engine computes "
+                "the box/violin and draws the dendrograms, with sample and variable annotations "
+                "kept intact. `kind` is one of boxplot, violinplot, heatmap, clustermap, "
+                "scatterplot; `data` is the DataFrame as {\"columns\": [...], \"records\": [[...]]} "
+                "(a wide numeric table for heatmap/clustermap); `options` carries the seaborn "
+                "mapping kwargs (x, y, hue, order, ...). No code is executed. Returns {graphType, "
+                "data, config, unsupported} — any kwarg not translated is listed in `unsupported`."
+)
+def convert_seaborn_to_canvasxpress(
+    kind: Annotated[str, Field(description="One of: boxplot, violinplot, heatmap, clustermap, scatterplot.")],
+    data: Annotated[dict, Field(description="The DataFrame as {\"columns\": [...], \"records\": [[...], ...]} or a dict of column->list.")],
+    options: Annotated[Optional[dict], Field(description="seaborn mapping kwargs, e.g. {\"x\": \"day\", \"y\": \"bill\", \"hue\": \"smoker\"}.")] = None,
+) -> dict:
+    return cx_seaborn.seaborn_to_canvasxpress(kind, data, **(options or {}))
+
+
+@mcp.tool(
+    annotations={"title": "Convert scanpy to CanvasXpress", "readOnlyHint": True,
+                 "destructiveHint": False, "openWorldHint": False},
+    description="Convert a scanpy single-cell plot into a true CanvasXpress figure, keeping obs "
+                "(cell) and var (gene) annotations intact. `kind` is one of umap, dotplot, violin, "
+                "heatmap, rank_genes_groups. Raw AnnData must not be sent; `payload` carries the "
+                "already-derived arrays — umap: {coords:[[x,y],...], color:[...], color_name}; "
+                "dotplot: {genes, groups, mean, fraction}; violin: {genes, values, groupby, "
+                "group_values}; heatmap: {genes, cells, values, groupby, group_values}; "
+                "rank_genes_groups: {groups:{group:[[gene,score],...]}}. UMAP points pass through "
+                "uncapped. Returns {graphType, data, config, unsupported}."
+)
+def convert_scanpy_to_canvasxpress(
+    kind: Annotated[str, Field(description="One of: umap, dotplot, violin, heatmap, rank_genes_groups.")],
+    payload: Annotated[dict, Field(description="The already-derived arrays for that plot (see the description).")],
+) -> dict:
+    return cx_scanpy.scanpy_to_canvasxpress(kind, payload)
 
 
 @mcp.custom_route("/schema/{name}", methods=["GET"])
@@ -7006,6 +7046,12 @@ var EXAMPLES = {
   ],
   convert_highcharts_to_canvasxpress: [
     {label:'Convert a Highcharts column chart', args:{options:{chart:{type:'column'}, title:{text:'Demo'}, xAxis:{categories:['A','B','C']}, series:[{name:'Series', data:[4,7,3]}]}}}
+  ],
+  convert_seaborn_to_canvasxpress: [
+    {label:'Convert a seaborn boxplot', args:{kind:'boxplot', data:{columns:['day','bill'], records:[['Fri',10],['Fri',12],['Sat',20],['Sat',22]]}, options:{x:'day', y:'bill'}}}
+  ],
+  convert_scanpy_to_canvasxpress: [
+    {label:'Convert a scanpy UMAP', args:{kind:'umap', payload:{coords:[[0.1,1.2],[2.0,0.3],[1.1,2.2]], color:['a','b','a'], color_name:'cluster'}}}
   ],
   upload_canvasxpress_file: [
     {label:'Upload a small CSV (click Run to send)', run:false, args:{name:'demo.csv', text:'Gene,S1,S2\nBRCA1,1.2,2.3\nTP53,0.9,1.8'}}
