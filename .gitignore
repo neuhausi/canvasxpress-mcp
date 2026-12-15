@@ -40,3 +40,6 @@ rsconnect-python/
 .idea/
 .vscode/
 tests/figure/fidelity-runs.log
+
+# deploy.sh --pip delta/scratch dir
+.pip-tmp/
