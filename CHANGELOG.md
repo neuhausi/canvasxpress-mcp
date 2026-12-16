@@ -4,6 +4,14 @@ All notable changes to canvasxpress-mcp. Releases are tagged `vX.Y.Z`; pin a tag
 
 ## [Unreleased]
 
+### Fixed
+- **Held dashboard-result part-fetches no longer count against the burst rate limiters.**
+  `get_canvasxpress_dashboard_result` only re-reads an already-produced result (no LLM, no compute),
+  and one large dashboard is pulled in many such pieces — so a single `cx_dashboard()` on a big
+  dataset (e.g. `diamonds`, ~30 parts) could trip the per-IP / per-token cap mid-fetch and come back
+  as a 429 that aborted the whole dashboard. The route is now exempt from both rate counters (auth
+  still applies); `suggest`/`generate` and the costly LLM routes are still counted (`_RATE_EXEMPT_PREFIXES`).
+
 ## [0.2.0] - 2026-12-04
 
 ### Changed

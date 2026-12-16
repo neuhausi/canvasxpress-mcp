@@ -221,6 +221,11 @@ try:
 except ValueError:
     RATE_LIMIT_PER_IP_PER_MIN = 0
 
+# Routes exempt from the per-IP burst cap because they only re-read an
+# already-produced result (no LLM, no compute). A large dashboard is pulled in
+# many such part-fetches, so counting them would throttle a caller mid-fetch.
+_RATE_EXEMPT_PREFIXES: tuple = ("/call/get_canvasxpress_dashboard_result",)
+
 
 def _auth_token_ok(candidate: str) -> bool:
     """Constant-time check of a presented token against the configured set."""
@@ -3046,7 +3051,11 @@ class _BearerAuthMiddleware:
                 extra_headers=[(b"www-authenticate", b"Bearer")],
             )
             return
-        if RATE_LIMIT_PER_MIN > 0 and self._rate_limited(token):
+        # The part-fetch route stays authenticated (checked above) but is exempt
+        # from the burst counter: it only re-reads a held result, and one large
+        # dashboard is many such pieces — see _RATE_EXEMPT_PREFIXES.
+        if (RATE_LIMIT_PER_MIN > 0 and not path.startswith(_RATE_EXEMPT_PREFIXES)
+                and self._rate_limited(token)):
             await self._send_json(
                 send, 429,
                 {"error": "rate_limited",
@@ -3109,6 +3118,14 @@ class _IpRateLimitMiddleware:
         method = scope.get("method", "")
         path = scope.get("path", "") or ""
         if method == "OPTIONS" or any(path.startswith(p) for p in AUTH_EXEMPT_PATHS):
+            await self._app(scope, receive, send)
+            return
+        # Re-reading an already-produced held result costs nothing (no LLM, no
+        # compute) and a single large dashboard is pulled in many such pieces, so
+        # counting each part against the burst cap would throttle a caller mid-
+        # fetch and abort the dashboard. Exempt the part-fetch route; the result's
+        # own part count and TTL already bound it.
+        if path.startswith(_RATE_EXEMPT_PREFIXES):
             await self._app(scope, receive, send)
             return
         ip = _client_ip(scope) or "unknown"
