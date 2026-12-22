@@ -3466,6 +3466,27 @@ def generate_canvasxpress_config(
         config.setdefault("showLoessFit", True)
         log.info("Auto-corrected regressionType=loess → showLoessFit=true")
 
+    # ── Auto-correct grouping by a row-identifier column ─────────────────────
+    # LLMs sometimes group a distribution chart by the ID column of wide data
+    # (e.g. groupingFactors:["Rep"] with one row per replicate). Every group then
+    # holds a single observation, so no distribution can be drawn and the engine
+    # falls back to bars. Drop any grouping column whose values are all distinct.
+    if graph_type in ("Boxplot", "Violin", "Dotplot") and resolved_headers and data:
+        _gf = config.get("groupingFactors")
+        if isinstance(_gf, list) and _gf:
+            _kept = []
+            for _col in _gf:
+                _vals = [v for v in cx_semantics._column_values(_col, resolved_headers, data)
+                         if not (v is None or (isinstance(v, str) and v.strip() == ""))]
+                if len(_vals) > 1 and len(set(map(str, _vals))) == len(_vals):
+                    log.info("Auto-removed groupingFactors column %r: one row per value", _col)
+                else:
+                    _kept.append(_col)
+            if _kept:
+                config["groupingFactors"] = _kept
+            else:
+                config.pop("groupingFactors", None)
+
     # ── Semantic-type presentation defaults (deterministic, respects explicit config) ──
     # Derive palette/baseline/scale from each column's meaning and fill ONLY keys the
     # LLM left unset — never overwrite an explicit choice. Inserted here so any column
@@ -6861,13 +6882,6 @@ _UI_HTML = r"""<!DOCTYPE html>
   #cx-playground .seg button.active{background:var(--site-accent,#c0392b);color:#fff}
   #cx-playground .layout{display:grid;grid-template-columns:var(--cx-params-w,460px) 10px minmax(0,1fr);gap:16px;margin-top:14px;flex:1;min-height:0}
   @media(max-width:1100px){#cx-playground .layout{grid-template-columns:1fr} #cx-playground .resizer{display:none}}
-  @media(max-width:860px){
-    #cx-playground #cx-shell{grid-template-columns:1fr;height:auto;overflow:visible}
-    #cx-playground #cx-rail{width:auto;height:auto;border-right:0;border-bottom:1px solid #ddd}
-    #cx-playground #cx-main{height:auto;overflow:visible}
-    #cx-playground .layout{flex:none}
-    #cx-playground #cx-panel,#cx-playground .preview-card{height:auto;max-height:none}
-  }
   /* Context toolbar (selected tool + description), like the dashboards helper bar. */
   #cx-playground #cx-toolbar{flex-shrink:0;margin-top:0;padding:10px 14px;border:1px solid #ddd;border-radius:8px;background:#fff;display:flex;align-items:center;gap:14px}
   [data-bs-theme="dark"] #cx-playground #cx-toolbar{background:#1c1f25;border-color:#3a3f48}
@@ -6938,6 +6952,9 @@ _UI_HTML = r"""<!DOCTYPE html>
   #cx-playground #cx-share{flex:1;min-width:220px;font-size:.74rem;color:#555;background:#f3f3f3;border:1px solid #ccc;border-radius:5px;padding:7px 10px;word-break:break-all;white-space:pre-wrap}
   [data-bs-theme="dark"] #cx-playground #cx-share{background:#23262d;border-color:#3a3f48;color:#aeb4bd}
   #cx-playground #cx-preview-wrap{width:100%;position:relative}
+  /* Don't clip the hover/events canvas — CanvasXpress gives it margin-left:-1px, so
+     overflow:hidden here would eat the chart's left border pixel on hover. */
+  #cx-playground #cx-preview-wrap canvas{max-width:100%}
   #cx-playground .backlink{display:inline-block;font-size:.78rem;color:var(--site-accent,#c0392b);cursor:pointer;margin-bottom:8px}
   #cx-playground .err{color:var(--site-accent,#c0392b);font-size:.85rem;font-weight:600}
   /* Install / self-host overlay (opened from the "Run your own" link) */
@@ -6947,6 +6964,27 @@ _UI_HTML = r"""<!DOCTYPE html>
   #cx-playground #cx-install-dialog{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:min(760px,92vw);max-height:88vh;overflow:auto;background:#fff;border-radius:10px;box-shadow:0 20px 60px rgba(0,0,0,.35)}
   [data-bs-theme="dark"] #cx-playground #cx-install-dialog{background:#1c1f25}
   #cx-playground #cx-install-close{position:absolute;top:8px;right:14px;border:0;background:transparent;font-size:1.6rem;line-height:1;cursor:pointer;color:inherit;z-index:1}
+  /* Small-screen overrides: kept LAST so they win over the base rules above. */
+  /* The panel drag handle has no job once the layout is a single column. */
+  @media(max-width:1100px){#cx-playground .resizer{display:none}}
+  @media(max-width:860px){
+    #cx-playground #cx-shell{grid-template-columns:1fr;height:auto;overflow:visible}
+    #cx-playground #cx-rail{width:auto;height:auto;border-right:0;border-bottom:1px solid #ddd}
+    #cx-playground #cx-main{height:auto;overflow:visible;padding:10px}
+    #cx-playground .layout{flex:none}
+    #cx-playground #cx-panel,#cx-playground .preview-card{height:auto;max-height:none}
+    /* Even 10px margin around the figure on small screens (same on all sides). */
+    #cx-playground .pv-body{padding:10px;min-height:0}
+  }
+  /* Phones (<500px): give the preview a tall box with an even margin and let the
+     figure fill the remaining space in both directions (sized in renderPreview). */
+  @media(max-width:499px){
+    #cx-playground .preview-card{flex:none;height:calc(100vh - 20px);min-height:340px;max-height:none}
+    /* The engine draws the canvas 4px smaller than requested in each direction, so
+       centre its DOM in the wrapper to keep all four gaps equal. */
+    #cx-playground #cx-preview-wrap{height:100%;align-self:stretch;align-items:center;justify-content:center}
+    #cx-playground .pv-head{display:none}
+  }
 </style>
 </head>
 <body>
@@ -7378,8 +7416,22 @@ function renderResult(tool, x){
 
   if (data && cfg && typeof CanvasXpress!=='undefined'){
     if(pvbody) pvbody.style.display='flex';
-    empty.style.display='none'; wrap.style.display='block';
-    wrap.innerHTML='<canvas id="cx-live" width="1030" height="440"></canvas>';
+    var phone = (window.innerWidth || 1030) < 500;
+    empty.style.display='none'; wrap.style.display = phone ? 'flex' : 'block';
+    // Size the canvas to the available space so the figure fits narrow viewports
+    // instead of overflowing. On phones (<500px) the CSS gives the preview a tall
+    // box with an even margin, so fill it in BOTH width and height; otherwise keep
+    // the ~1030:440 ratio (width capped at 1030).
+    var availW = Math.max(240, Math.floor(wrap.clientWidth || 1030));
+    var cw, ch;
+    if (phone){
+      cw = availW;
+      ch = Math.max(260, Math.floor(wrap.clientHeight || Math.round(cw * 440 / 1030)));
+    } else {
+      cw = Math.min(1030, availW);
+      ch = Math.round(cw * 440 / 1030);
+    }
+    wrap.innerHTML='<canvas id="cx-live" width="'+cw+'" height="'+ch+'"></canvas>';
     try{ new CanvasXpress({renderTo:'cx-live', data:data, config:cfg}); }
     catch(e){ wrap.innerHTML='<p class="err">Could not render preview: '+esc(e.message)+'</p>'; empty.style.display='none'; }
     badges.innerHTML = b;
