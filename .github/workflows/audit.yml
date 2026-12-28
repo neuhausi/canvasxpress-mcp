@@ -24,4 +24,7 @@ jobs:
           python-version: "3.12"
       - run: pip install pip-audit
       - name: Audit pinned dependencies
-        run: pip-audit -r requirements.txt
+        # CVE-2026-137940 (Pillow ImageMath integer divide crash): no patched release exists
+        # (affects <= 13.0.0, the latest) and this server never uses ImageMath.
+        # Remove the ignore once a fixed Pillow is out and requirements.txt is bumped to it.
+        run: pip-audit -r requirements.txt --ignore-vuln CVE-2026-137940
